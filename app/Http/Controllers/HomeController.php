@@ -16,17 +16,36 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class HomeController extends Controller
 {
-    public function index()
+    public function index(Request $request) // Tambahkan Request $request
     {
         $banner = Galeri::where('keygaleri', 'banner')->get();
         $website = DB::table('website')->first();
-        $events = DB::table('events')->orderBy('tanggal', 'desc')->get();
+        
+        // --- LOGIKA FILTER KATEGORI ---
+        $query = DB::table('events');
+
+        // Jika ada request kategori, filter datanya
+        if ($request->has('kategori') && $request->kategori != null) {
+            $query->where('kategori', $request->kategori);
+        }
+
+        // Ambil data (tetap urut tanggal terbaru)
+        $events = $query->orderBy('tanggal', 'desc')->get();
+
+        // Ambil daftar kategori unik untuk dropdown filter
+        $kategoriList = DB::table('events')
+                        ->select('kategori')
+                        ->whereNotNull('kategori')
+                        ->distinct()
+                        ->get();
 
         return view('index', [
             'title' => $website->nama,
             'active' => 'home',
             'banner' => $banner,
             'events' => $events,
+            'kategoriList' => $kategoriList, // Kirim list kategori ke view
+            'selectedKategori' => $request->kategori // Kirim kategori yang sedang dipilih
         ]);
     }
 

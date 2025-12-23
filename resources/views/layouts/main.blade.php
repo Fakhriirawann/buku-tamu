@@ -3,264 +3,228 @@
 
 <head>
     <meta charset="utf-8">
-    <title>{{ $title }}</title>
+    <title>{{ $title ?? 'E-PASS' }} | Smart Entry</title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="{{ $website->keyword }}" name="keywords">
-    <meta content="{{ $website->deskripsi }}" name="description">
+    
+    <link rel="shortcut icon" href="{{ asset('img/' . ($website->icon ?? 'favicon.ico')) }}">
 
-    <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ asset('img/' . $website->icon) }}">
-
-    <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Red+Rose:wght@600;700&display=swap"
-        rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Icon Font Stylesheet -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.4/font/bootstrap-icons.css">
 
-    <!-- Libraries Stylesheet -->
     <link href="{{ asset('assets/lib/animate/animate.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/lib/owlcarousel/assets/owl.carousel.min.css') }}" rel="stylesheet">
 
-    <!-- Customized Bootstrap Stylesheet -->
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
 
-    <!-- Template Stylesheet -->
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
-
-    <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@19.5.6/build/css/intlTelInput.css" />
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
 
+    {{-- CUSTOM CSS: Professional Theme --}}
     <style>
-        .back-to-top,
-        .whatsapp-float {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        :root {
+            --navy-bg: #101426;       
+            --lime-accent: #8CC63F;   
+            --green-dark: #2E7D32;    
+            --white-text: #ffffff;
+            --glass-bg: rgba(16, 20, 38, 0.95); /* Sedikit lebih gelap agar tulisan jelas */
+            --border-glass: rgba(255, 255, 255, 0.1);
+        }
+
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8f9fa; color: #333; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; font-weight: 700; }
+
+        /* --- NAVBAR & TOPBAR --- */
+        .topbar-clean {
+            background-color: #0b0e1b;
+            border-bottom: 1px solid var(--border-glass);
+            color: rgba(255,255,255,0.6);
+            font-size: 0.85rem;
+            padding: 8px 0;
+        }
+        .topbar-clean i { color: var(--lime-accent); margin-right: 6px; }
+
+        .navbar-glass {
+            background-color: var(--glass-bg) !important;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 12px 0; /* Padding vertikal dirapikan */
             transition: all 0.4s ease;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
         }
 
-        .back-to-top {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 999;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(20px);
-        }
+        .navbar-brand { display: flex; align-items: center; }
+        .navbar-brand img { max-height: 45px; width: auto; margin-right: 10px; }
+        .brand-divider { height: 30px; width: 1px; background-color: rgba(255,255,255,0.2); margin: 0 15px; }
+        .brand-text-group { display: flex; flex-direction: column; justify-content: center; line-height: 1.1; }
+        .brand-title { font-family: 'Outfit', sans-serif; font-weight: 800; color: white; font-size: 1.3rem; }
+        .brand-slogan { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--lime-accent); font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
 
-        .back-to-top.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
+        .navbar-light .navbar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin: 0 10px;
+            padding: 10px 5px;
+            position: relative;
+            transition: color 0.3s;
         }
+        .navbar-light .navbar-nav .nav-link:hover, .navbar-light .navbar-nav .nav-link.active { color: white !important; }
+        .navbar-light .navbar-nav .nav-link::before { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background-color: var(--lime-accent); transition: width 0.3s ease-in-out; }
+        .navbar-light .navbar-nav .nav-link:hover::before, .navbar-light .navbar-nav .nav-link.active::before { width: 100%; }
 
-        .whatsapp-float {
-            position: fixed;
-            bottom: 90px;
-            right: 20px;
-            z-index: 999;
-            color: white;
-            background-color: #25D366;
-            border: none;
+        /* Tombol di Navbar */
+        .navbar-btn-group { display: flex; align-items: center; gap: 10px; }
+        .btn-nav-action {
+            background: rgba(255, 255, 255, 0.1); color: white !important; border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 50px; padding: 8px 20px; font-weight: 600; font-size: 0.9rem; transition: all 0.3s ease;
+            display: flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap;
         }
+        .btn-nav-action:hover { background: var(--lime-accent); border-color: var(--lime-accent); color: var(--navy-bg) !important; transform: translateY(-2px); }
+        .btn-dashboard-nav { border: 2px solid var(--lime-accent); color: var(--lime-accent); font-weight: 700; border-radius: 50px; padding: 8px 20px; white-space: nowrap; }
+        .btn-dashboard-nav:hover { background: var(--lime-accent); color: var(--navy-bg); }
 
-        .whatsapp-float:hover {
-            background-color: #1ebd5a;
-            transform: scale(1.05);
-        }
+        /* Footer & Others */
+        .footer { background: var(--navy-bg) !important; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.05); }
+        .footer h1, .footer h5 { color: white; }
+        .footer .btn-social { background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; transition: 0.3s; }
+        .footer .btn-social:hover { background: var(--lime-accent); color: var(--navy-bg); border-color: var(--lime-accent); }
+        .copyright { background: #0b0e1b; border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
+        .copyright a { color: var(--lime-accent); text-decoration: none; }
+        .back-to-top, .whatsapp-float { display: flex; align-items: center; justify-content: center; width: 45px; height: 45px; border-radius: 12px; text-decoration: none; transition: 0.3s; z-index: 99; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .back-to-top { position: fixed; bottom: 20px; right: 20px; background: var(--navy-bg); color: white; border: 1px solid rgba(255,255,255,0.1); opacity: 0; visibility: hidden; transform: translateY(10px); }
+        .back-to-top:hover { background: var(--lime-accent); color: var(--navy-bg); border-color: var(--lime-accent); }
+        .back-to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .whatsapp-float { position: fixed; bottom: 80px; right: 20px; background: #25D366; color: white; }
+        .whatsapp-float:hover { transform: scale(1.05); color: white; }
+        #spinner { background-color: var(--navy-bg) !important; }
+        .spinner-border { color: var(--lime-accent) !important; }
 
-        .iti {
-            width: 100%;
+        @media (max-width: 991.98px) {
+            .navbar-collapse { background: var(--navy-bg); padding: 15px; border-radius: 15px; margin-top: 15px; border: 1px solid var(--border-glass); }
+            .navbar-btn-group { flex-direction: column; align-items: stretch; margin-top: 15px; }
+            .btn-nav-action, .btn-dashboard-nav { justify-content: center; }
+            .brand-divider { display: none; }
         }
     </style>
-
     @yield('styles')
 </head>
 
 <body>
-    <!-- Spinner Start -->
-    <div id="spinner"
-        class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
-        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+    <div id="spinner" class="show position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center" style="z-index: 9999;">
+        <div class="spinner-border" role="status" style="width: 3rem; height: 3rem;"></div>
     </div>
-    <!-- Spinner End -->
 
     @if (!Request::is('event/*'))
-        <!-- Topbar Start -->
-        <div class="container-fluid py-2 d-none d-lg-flex">
+        <div class="container-fluid topbar-clean d-none d-lg-flex">
             <div class="container">
-                <div class="d-flex justify-content-between">
+                <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <small class="me-3"><i class="fa fa-map-marker-alt me-2"></i>{{ $website->alamat }}</small>
-                        {{-- <small class="me-3"><i class="fa fa-clock me-2"></i>Mon-Sat 09am-5pm, Sun Closed</small> --}}
+                        <span class="me-4"><i class="bi bi-geo-alt-fill"></i>{{ $website->alamat ?? 'Lokasi Event' }}</span>
+                        <span><i class="bi bi-envelope-fill"></i>{{ $website->email ?? 'info@epass.com' }}</span>
                     </div>
-                    {{-- <nav class="breadcrumb mb-0">
-                    <a class="breadcrumb-item small text-body" href="#">Career</a>
-                    <a class="breadcrumb-item small text-body" href="#">Support</a>
-                    <a class="breadcrumb-item small text-body" href="#">Terms</a>
-                    <a class="breadcrumb-item small text-body" href="#">FAQs</a>
-                </nav> --}}
+                    <div><small class="fw-bold text-uppercase tracking-wider">Official Ticketing Partner</small></div>
                 </div>
             </div>
         </div>
-        <!-- Topbar End -->
 
-
-        <!-- Brand Start -->
-        <div class="container-fluid bg-primary text-white pt-4 pb-5 d-none d-lg-flex">
-            <div class="container pb-2">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div class="d-flex">
-                        <i class="bi bi-telephone-inbound fs-2"></i>
-                        <div class="ms-3">
-                            <h5 class="text-white mb-0">Call Now</h5>
-                            <span>{{ $website->telepon }}</span>
+        <div class="container-fluid p-0 sticky-top">
+            <nav class="navbar navbar-expand-lg navbar-light navbar-glass">
+                <div class="container">
+                    <a href="{{ url('/') }}" class="navbar-brand">
+                        @if(!empty($website->logo))
+                            <img src="{{ asset('img/' . $website->logo) }}" alt="E-PASS Logo">
+                        @else
+                            <h2 class="m-0 fw-bold text-white" style="font-family: 'Outfit';">E-<span style="color: var(--lime-accent);">PASS</span></h2>
+                        @endif
+                        <div class="brand-divider d-none d-lg-block"></div>
+                        <div class="brand-text-group d-none d-lg-flex">
+                            <span class="brand-title">E-PASS</span>
+                            <span class="brand-slogan">Smart Entry for Your Events</span>
                         </div>
-                    </div>
-                    <a href="index.html" class="h1 text-white mb-0">{{ $website->nama }}</a>
-                    <div class="d-flex">
-                        <i class="bi bi-envelope fs-2"></i>
-                        <div class="ms-3">
-                            <h5 class="text-white mb-0">Mail Now</h5>
-                            <span>{{ $website->email }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- Brand End -->
-
-
-        <!-- Navbar Start -->
-        <div class="container-fluid sticky-top">
-            <div class="container">
-                <nav class="navbar navbar-expand-lg navbar-light bg-white py-lg-0 px-lg-3">
-                    <a href="/" class="navbar-brand d-lg-none">
-                        <h1 class="text-primary m-0">
-                            <img src="{{ asset('img/logo.png') }}" height="25px" alt="">
-                        </h1>
                     </a>
-                    <button type="button" class="navbar-toggler me-0" data-bs-toggle="collapse"
-                        data-bs-target="#navbarCollapse">
-                        <span class="navbar-toggler-icon"></span>
+                    
+                    <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                        <span class="bi bi-list fs-1 text-white"></span>
                     </button>
+                    
                     <div class="collapse navbar-collapse" id="navbarCollapse">
-                        <div class="navbar-nav">
-                            <a href="/"
-                                class="nav-item nav-link {{ $active == 'home' ? 'active' : '' }}">Home</a>
+                        <div class="navbar-nav ms-auto py-0 align-items-center">
+                            <a href="{{ url('/') }}" class="nav-item nav-link {{ ($active ?? 'home') == 'home' ? 'active' : '' }}">Beranda</a>
+                            <a href="{{ route('ajukan.create') }}" class="nav-item nav-link btn-ajukan shadow-sm">
+                        <i class="bi bi-plus-circle me-1"></i> Ajukan Event
+                    </a>
+                            <a href="{{ url('/chatbot') }}" class="nav-item nav-link {{ ($active ?? '') == 'chatbot' ? 'active' : '' }}">
+                                <i class="bi bi-robot me-1"></i> Chatbot
+                            </a>
+                            @guest
+                            <a href="{{ route('login') }}" class="nav-item nav-link fw-bold d-lg-none" style="color: var(--lime-accent) !important;">Masuk</a>
+                            @endguest
                         </div>
-                        <div class="ms-auto d-none d-lg-flex">
-                            <a class="btn btn-sm-square btn-primary ms-2" href=""><i
-                                    class="fab fa-facebook-f"></i></a>
-                            <a class="btn btn-sm-square btn-primary ms-2" href=""><i
-                                    class="fab fa-twitter"></i></a>
-                            <a class="btn btn-sm-square btn-primary ms-2" href=""><i
-                                    class="fab fa-linkedin-in"></i></a>
-                            <a class="btn btn-sm-square btn-primary ms-2" href=""><i
-                                    class="fab fa-youtube"></i></a>
+                        
+                        <div class="navbar-btn-group ms-lg-4">
+                            @auth
+                                <a href="{{ Auth::user()->role == 'superadmin' ? route('superadmin') : route('admin') }}" class="btn btn-dashboard-nav">
+                                    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                                </a>
+                            @else
+                                <a href="{{ route('login') }}" class="nav-item nav-link fw-bold d-none d-lg-block me-3" style="color: var(--lime-accent) !important;">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
+                                </a>
+                            @endauth
+                            <a href="{{ url('/') }}#event-list" class="btn-nav-action">
+                                <span>Cari Event</span><i class="bi bi-search"></i>
+                            </a>
                         </div>
                     </div>
-                </nav>
-            </div>
+                </div>
+            </nav>
         </div>
-        <!-- Navbar End -->
-    @endif
-
-
-    @if (session('error'))
-        <script>
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: '{{ session('error') }}',
-                showConfirmButton: true,
-            });
-        </script>
-    @endif
-
-    @if ($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <strong>Terjadi kesalahan:</strong>
-            <ul class="mb-0 mt-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    @if (session('success'))
-        <script>
-            Swal.fire({
-                icon: 'success',
-                title: 'Berhasil',
-                text: '{{ session('success') }}',
-                showConfirmButton: true,
-            });
-        </script>
     @endif
 
     @yield('content')
 
     @if (!Request::is('event/*'))
-        <!-- Footer Start -->
-        <div class="container-fluid footer position-relative bg-dark text-white-50 py-5 wow fadeIn"
-            data-wow-delay="0.1s">
-            <div class="container">
-                <div class="row g-5 py-5">
-                    <div class="col-lg-6 pe-lg-5">
-                        <a href="index.html" class="navbar-brand">
-                            <h1 class="h1 text-primary mb-0">{{ $website->nama }}</span></h1>
-                        </a>
-                        <p class="fs-5 mb-4">{{ $website->deskripsi }}</p>
-                        <p><i class="fa fa-map-marker-alt me-2"></i>{{ $website->alamat }}</p>
-                        <p><i class="fa fa-phone-alt me-2"></i>{{ $website->telepon }}</p>
-                        <p><i class="fa fa-envelope me-2"></i>{{ $website->email }}</p>
-                        <div class="d-flex mt-4">
-                            <a class="btn btn-lg-square btn-primary me-2" href="{{ $website->instagram }}"><i
-                                    class="fab fa-instagram"></i></a>
+        <div class="container-fluid footer pt-5 wow fadeIn" data-wow-delay="0.1s">
+            <div class="container py-5">
+                <div class="row g-5">
+                    <div class="col-lg-4 col-md-6">
+                        <div class="d-flex align-items-center mb-4">
+                            @if(!empty($website->logo)) <img src="{{ asset('img/' . $website->logo) }}" alt="E-PASS" style="height: 40px;" class="me-3"> @endif
+                            <h3 class="text-white m-0 fw-bold">E-<span style="color: var(--lime-accent);">PASS</span></h3>
+                        </div>
+                        <p class="mb-4">{{ $website->deskripsi ?? 'Solusi manajemen event modern.' }}</p>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <h5 class="mb-4 text-white">Hubungi Kami</h5>
+                        <p class="mb-2"><i class="bi bi-geo-alt-fill me-3" style="color: var(--lime-accent);"></i>{{ $website->alamat ?? '-' }}</p>
+                        <p class="mb-2"><i class="bi bi-telephone-fill me-3" style="color: var(--lime-accent);"></i>{{ $website->telepon ?? '-' }}</p>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <h5 class="mb-4 text-white">Navigasi</h5>
+                        <div class="d-flex flex-column justify-content-start">
+                            <a class="text-secondary mb-2 text-decoration-none" href="{{ url('/') }}"><i class="bi bi-chevron-right me-2 small"></i>Beranda</a>
+                            <a class="text-secondary mb-2 text-decoration-none" href="{{ url('/chatbot') }}"><i class="bi bi-chevron-right me-2 small"></i>Bantuan Chatbot</a>
                         </div>
                     </div>
                 </div>
             </div>
+            <div class="container-fluid copyright py-4"><div class="container text-center"><div class="row justify-content-center"><div class="col-md-6">&copy; {{ date('Y') }} <a href="#">E-PASS</a>, All Rights Reserved.</div></div></div></div>
         </div>
-        <!-- Footer End -->
-
-        <!-- Copyright Start -->
-        <div class="container-fluid copyright bg-dark text-white-50 py-4">
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-6 text-center text-md-start">
-                        <p class="mb-0">&copy; <a href="#">{{ $website->nama }}</a>. All Rights Reserved.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- Copyright End -->
     @endif
 
-    <a href="https://wa.me/6281234567890" target="_blank"
-        class="btn btn-success btn-lg btn-lg-square rounded-circle whatsapp-float">
-        <i class="bi bi-whatsapp"></i>
+    {{-- ✅ PERBAIKAN TOMBOL WHATSAPP: Syntax href diperbaiki dan nomor di-hardcode --}}
+    <a href="https://wa.me/6281935917677?text=Halo%20Admin%20E-PASS,%20saya%20ingin%20bertanya%20tentang%20event." target="_blank" class="whatsapp-float">
+        <i class="bi bi-whatsapp fs-4"></i>
     </a>
+    
+    <a href="#" class="back-to-top"><i class="bi bi-arrow-up fs-5"></i></a>
 
-    <!-- Back to Top -->
-    <a href="#" class="btn btn-lg btn-primary btn-lg-square rounded-circle back-to-top"><i
-            class="bi bi-arrow-up"></i></a>
-
-    <!-- JavaScript Libraries -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('assets/lib/wow/wow.min.js') }}"></script>
@@ -268,50 +232,32 @@
     <script src="{{ asset('assets/lib/waypoints/waypoints.min.js') }}"></script>
     <script src="{{ asset('assets/lib/counterup/counterup.min.js') }}"></script>
     <script src="{{ asset('assets/lib/owlcarousel/owl.carousel.min.js') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ config('midtrans.snap_js') }}" data-client-key="{{ config('midtrans.client_key') }}"></script>
-
-    <!-- Template Javascript -->
     <script src="{{ asset('assets/js/main.js') }}"></script>
-
-    <!-- JS -->
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@19.5.6/build/js/intlTelInput.min.js"></script>
-
-    @yield('scripts')
-
-    <!-- Tombol WhatsApp -->
-    <a href="{{ $website->wa }}" target="_blank"
-        class="btn btn-success btn-lg btn-lg-square rounded-circle whatsapp-float">
-        <i class="bi bi-whatsapp"></i>
-    </a>
-
-    <!-- Tombol Back to Top -->
-    <a href="#" class="btn btn-primary btn-lg btn-lg-square rounded-circle back-to-top">
-        <i class="bi bi-arrow-up"></i>
-    </a>
-
+    
+    {{-- SCRIPT SWEETALERT AMAN (DATA ATTRIBUTES) --}}
+    <div id="flash-data" data-error="{{ session('error') }}" data-success="{{ session('success') }}" data-validation="{{ json_encode($errors->all()) }}" style="display: none;"></div>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-        const backToTop = document.querySelector(".back-to-top");
+        document.addEventListener('DOMContentLoaded', function() {
+            const flashData = document.getElementById('flash-data');
+            let sessionError = flashData.getAttribute('data-error');
+            let sessionSuccess = flashData.getAttribute('data-success');
+            let validationRaw = flashData.getAttribute('data-validation');
+            let validationErrors = []; try { validationErrors = JSON.parse(validationRaw); } catch (e) { validationErrors = []; }
 
-        // Ketika scroll
-        window.addEventListener("scroll", () => {
-            if (window.scrollY > 100) {
-                backToTop.classList.add("show");
-            } else {
-                backToTop.classList.remove("show");
+            if (sessionError) Swal.fire({ icon: 'error', title: 'Oops...', text: sessionError, showConfirmButton: true, confirmButtonColor: '#101426' });
+            if (sessionSuccess) Swal.fire({ icon: 'success', title: 'Berhasil', text: sessionSuccess, showConfirmButton: true, confirmButtonColor: '#8CC63F' });
+            if (validationErrors && validationErrors.length > 0) {
+                let errorHtml = '<ul style="text-align: left;">'; validationErrors.forEach(function(msg) { errorHtml += '<li>' + msg + '</li>'; }); errorHtml += '</ul>';
+                Swal.fire({ icon: 'warning', title: 'Perhatian', html: errorHtml, confirmButtonColor: '#101426' });
             }
-        });
-
-        // Ketika diklik
-        backToTop.addEventListener("click", (e) => {
-            e.preventDefault();
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
+            const backToTop = document.querySelector(".back-to-top");
+            if(backToTop){ window.addEventListener("scroll", () => { if (window.scrollY > 100) backToTop.classList.add("show"); else backToTop.classList.remove("show"); });
+                backToTop.addEventListener("click", (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }); }
         });
     </script>
-
+    @yield('scripts')
 </body>
-
 </html>

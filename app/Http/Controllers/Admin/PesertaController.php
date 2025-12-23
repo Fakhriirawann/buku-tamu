@@ -16,7 +16,7 @@ use Yajra\DataTables\Facades\DataTables;
 
 class PesertaController extends Controller
 {
-   // 1. Function Index (Semua Event)
+    // 1. Function Index (Semua Event)
     public function index(Request $request)
     {
         if ($request->ajax()) {
@@ -27,7 +27,7 @@ class PesertaController extends Controller
                 ->leftJoin(DB::raw("(SELECT pf.idpeserta, pf.jawaban AS telepon FROM peserta_form pf JOIN event_labels el ON pf.idfield = el.id WHERE LOWER(el.label) LIKE '%telepon%' OR LOWER(el.label) LIKE '%wa%' OR LOWER(el.label) LIKE '%hp%' OR LOWER(el.label) LIKE '%whatsapp%') AS f_telepon"), 'pesertas.id', '=', 'f_telepon.idpeserta')
                 ->select(
                     'pesertas.id', 'pesertas.tanggal', 'pesertas.status', 'pesertas.kategori', 'pesertas.jam_kedatangan', 'pesertas.kode', 'pesertas.qrcode', 
-                    'pesertas.foto_kehadiran', // ✅ TAMBAHKAN INI (Foto)
+                    'pesertas.foto_kehadiran',
                     'events.nama as event_nama',
                     'events.wajib_selfie',
                     DB::raw('COALESCE(f_nama.nama, "-") as nama'),
@@ -41,22 +41,34 @@ class PesertaController extends Controller
                 ->editColumn('email', function ($row) { return $row->email ?: '-'; })
                 ->addColumn('telepon', function ($row) { return $row->telepon ?: '-'; })
                 
-                // ✅ KOLOM BARU: FOTO (Thumbnail)
+                // Kolom Foto
                 ->addColumn('foto', function ($row) {
                     if ($row->foto_kehadiran) {
                         $url = asset($row->foto_kehadiran);
-                        // Tampilkan gambar kecil (50px), klik untuk zoom
                         return '<img src="'.$url.'" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px; cursor: pointer;" onclick="window.open(this.src, \'_blank\')" title="Klik untuk memperbesar">';
                     }
                     return '<span class="text-muted text-xs">-</span>';
                 })
 
                 ->addColumn('aksi', function ($row) { return $this->btnAksi($row); })
-                ->filterColumn('nama', function ($query, $keyword) { $query->whereRaw('LOWER(f_nama.nama) like ?', ["%{$keyword}%"]); })
-                ->filterColumn('telepon', function ($query, $keyword) { $query->whereRaw('LOWER(f_telepon.telepon) like ?', ["%{$keyword}%"]); })
-                ->filterColumn('event_nama', function ($query, $keyword) { $query->whereRaw('LOWER(events.nama) like ?', ["%{$keyword}%"]); })
+
+                // --- PERBAIKAN SEARCH BAR (FILTER COLUMN) ---
+                ->filterColumn('nama', function ($query, $keyword) {
+                    $query->whereRaw('LOWER(f_nama.nama) LIKE ?', ["%".strtolower($keyword)."%"]);
+                })
+                ->filterColumn('email', function ($query, $keyword) {
+                    $query->whereRaw('LOWER(f_email.email) LIKE ?', ["%".strtolower($keyword)."%"]);
+                })
+                ->filterColumn('telepon', function ($query, $keyword) {
+                    $query->whereRaw('LOWER(f_telepon.telepon) LIKE ?', ["%".strtolower($keyword)."%"]);
+                })
+                ->filterColumn('event_nama', function ($query, $keyword) {
+                    $query->whereRaw('LOWER(events.nama) LIKE ?', ["%".strtolower($keyword)."%"]);
+                })
+                ->filterColumn('kode', function ($query, $keyword) {
+                    $query->whereRaw('LOWER(pesertas.kode) LIKE ?', ["%".strtolower($keyword)."%"]);
+                })
                 
-                // ✅ JANGAN LUPA TAMBAHKAN 'foto' KE RAWCOLUMNS
                 ->rawColumns(['aksi', 'foto']) 
                 ->make(true);
         }
@@ -64,6 +76,9 @@ class PesertaController extends Controller
     }
 
     // 2. Function Event Peserta (Per Event)
+  // =========================================================================
+    // 2. HALAMAN PER EVENT (TAB NAVIGASI)
+    // =========================================================================
     public function eventpeserta(Request $request, $idevent)
     {
         if ($request->ajax()) {
@@ -75,7 +90,7 @@ class PesertaController extends Controller
                 ->where('pesertas.idevent', $idevent)
                 ->select(
                     'pesertas.id', 'pesertas.tanggal', 'pesertas.status', 'pesertas.kategori', 'pesertas.jam_kedatangan', 'pesertas.kode', 'pesertas.qrcode',
-                    'pesertas.foto_kehadiran', // ✅ TAMBAHKAN INI (Foto)
+                    'pesertas.foto_kehadiran',
                     'events.nama as event_nama',
                     'events.wajib_selfie',
                     DB::raw('COALESCE(f_nama.nama, "-") as nama'),
@@ -89,7 +104,6 @@ class PesertaController extends Controller
                 ->editColumn('email', function ($row) { return $row->email ?: '-'; })
                 ->addColumn('telepon', function ($row) { return $row->telepon ?: '-'; })
                 
-                // ✅ KOLOM BARU: FOTO (Thumbnail)
                 ->addColumn('foto', function ($row) {
                     if ($row->foto_kehadiran) {
                         $url = asset($row->foto_kehadiran);
@@ -99,30 +113,59 @@ class PesertaController extends Controller
                 })
 
                 ->addColumn('aksi', function ($row) { return $this->btnAksi($row); })
-                ->filterColumn('nama', function ($query, $keyword) { $query->whereRaw('LOWER(f_nama.nama) like ?', ["%{$keyword}%"]); })
-                ->filterColumn('telepon', function ($query, $keyword) { $query->whereRaw('LOWER(f_telepon.telepon) like ?', ["%{$keyword}%"]); })
-                ->rawColumns(['aksi', 'foto']) // ✅ Foto harus masuk rawColumns
+
+                // --- SEARCH BAR FIX ---
+                ->filterColumn('nama', function ($query, $keyword) {
+                    $query->whereRaw('LOWER(f_nama.nama) LIKE ?', ["%".strtolower($keyword)."%"]);
+                })
+                ->filterColumn('email', function ($query, $keyword) {
+                    $query->whereRaw('LOWER(f_email.email) LIKE ?', ["%".strtolower($keyword)."%"]);
+                })
+                ->filterColumn('telepon', function ($query, $keyword) {
+                    $query->whereRaw('LOWER(f_telepon.telepon) LIKE ?', ["%".strtolower($keyword)."%"]);
+                })
+                ->filterColumn('kode', function ($query, $keyword) {
+                    $query->whereRaw('LOWER(pesertas.kode) LIKE ?', ["%".strtolower($keyword)."%"]);
+                })
+                ->filterColumn('status', function ($query, $keyword) {
+                    $query->whereRaw('LOWER(pesertas.status) LIKE ?', ["%".strtolower($keyword)."%"]);
+                })
+                ->filterColumn('kategori', function ($query, $keyword) {
+                    $query->whereRaw('LOWER(pesertas.kategori) LIKE ?', ["%".strtolower($keyword)."%"]);
+                })
+
+                ->rawColumns(['aksi', 'foto']) 
                 ->make(true);
         }
 
-        // Return view (Kode bawah ini sama seperti sebelumnya, tidak perlu diubah)
-        $jumlahRegistrasi = DB::table('pesertas')->where('idevent', $idevent)->where('status', 'Sudah Registrasi')->count();
-        $jumlahHadir = DB::table('pesertas')->where('idevent', $idevent)->where('status', 'Hadir')->count();
+      // --- STATISTIK ---
+        $totalRegistrasi = DB::table('pesertas')->where('idevent', $idevent)->where('status', 'Sudah Registrasi')->count();
+        $totalHadir = DB::table('pesertas')->where('idevent', $idevent)->where('status', 'Hadir')->count();
         $totalTamu = DB::table('pesertas')->where('idevent', $idevent)->sum(DB::raw('COALESCE(tamuyangdibawa, 0)'));
         $totalUndangan = DB::table('pesertas')->where('idevent', $idevent)->count() + $totalTamu;
 
+        $events = DB::table('events')->orderBy('nama')->get(); 
+
         return view('admin.eventpeserta', [
-            'title' => 'Peserta', 'active' => 'peserta', 'idevent' => $idevent, 'user' => Auth::user(),
-            'jumlahRegistrasi' => $jumlahRegistrasi, 'jumlahHadir' => $jumlahHadir,
-            'totalTamu' => $totalTamu, 'totalUndangan' => $totalUndangan,
+            'title' => 'Peserta', 
+            'active' => 'peserta', 
+            'idevent' => $idevent, 
+            'user' => Auth::user(),
+            
+            // ✅ KUNCI PERBAIKAN: Mapping variabel agar sesuai dengan View ($jumlah...)
+            'jumlahRegistrasi' => $totalRegistrasi, 
+            'jumlahHadir' => $totalHadir,
+            
+            'totalTamu' => $totalTamu, 
+            'totalUndangan' => $totalUndangan,
+            'events' => $events 
         ]);
     }
+    // =========================================================================
+    // HELPER FUNCTIONS (Tombol Aksi, View Statistik, API Stats)
+    // =========================================================================
 
-    // --- 2. FUNCTION TAB PER EVENT (DIGICREV, DLL) ---
-  
-
-    // --- HELPER: TOMBOL AKSI (WA, DETAIL, HAPUS) ---
-  private function btnAksi($row) {
+    private function btnAksi($row) {
         $nomorHP = $row->telepon;
         $waLink = '#';
         $hpClean = '';
@@ -131,15 +174,13 @@ class PesertaController extends Controller
             $hpClean = preg_replace('/[^0-9]/', '', $nomorHP); 
             if (substr($hpClean, 0, 1) == '0') $hpClean = '62' . substr($hpClean, 1);
             
-            // Format Pesan Teks (Caption)
             $pesan = "Halo *{$row->nama}*,\nBerikut adalah Tiket Digital Anda untuk event *{$row->event_nama}*.\nSilakan tunjukkan gambar ini saat registrasi.";
             $waLink = "https://wa.me/{$hpClean}?text=" . urlencode($pesan);
         }
 
         $btn = '<div class="btn-group">';
         
-        // 1. Tombol Kirim WA (KITA UBAH DISINI)
-        // Kita kirim data lengkap ke tombol ini menggunakan atribut 'data-'
+        // 1. Tombol Kirim WA (Generate Tiket JS)
         if ($hpClean) {
             $qrUrl = asset($row->qrcode);
             $btn .= '<button onclick="generateTiket(this)" 
@@ -160,7 +201,7 @@ class PesertaController extends Controller
         // 3. Edit
         $btn .= '<a href="' . route('admin.peserta.edit', $row->id) . '" class="btn btn-warning btn-sm ms-1" title="Edit"><i class="fas fa-edit"></i></a>';
 
-        // 4. Check In
+        // 4. Check In Manual
         if ($row->status != 'Hadir') {
              $btn .= '<a href="' . url('admin/eventhadir/' . $row->kode) . '" class="btn btn-primary btn-sm ms-1" onclick="return confirm(\'Check In peserta ini?\')" title="Check In"><i class="fas fa-check"></i></a>';
         }
@@ -171,7 +212,8 @@ class PesertaController extends Controller
         $btn .= '</div>';
         return $btn;
     }
-    // --- HELPER: VIEW STATISTIK UTAMA ---
+
+// --- 2. HELPER VIEW STATISTIK (UNTUK HALAMAN INDEX/SEMUA) ---
     private function viewStatistik() {
         $totalRegistrasi = DB::table('pesertas')->where('status', 'Sudah Registrasi')->count();
         $totalHadir = DB::table('pesertas')->where('status', 'Hadir')->count();
@@ -179,29 +221,37 @@ class PesertaController extends Controller
         $totalUndangan = DB::table('pesertas')->count() + $totalTamu;
         $events = DB::table('events')->orderBy('nama')->get();
         
-        return view('admin.peserta', [
-            'title' => 'Peserta', 'active' => 'peserta', 'user' => Auth::user(),
-            'totalRegistrasi' => $totalRegistrasi, 'totalHadir' => $totalHadir,
-            'totalTamu' => $totalTamu, 'totalUndangan' => $totalUndangan, 'events' => $events,
+        return view('admin.eventpeserta', [
+            'title' => 'Peserta', 
+            'active' => 'peserta', 
+            'user' => Auth::user(),
+            'idevent' => 0, 
+            
+            // ✅ KUNCI PERBAIKAN: Disamakan juga di sini
+            'jumlahRegistrasi' => $totalRegistrasi, 
+            'jumlahHadir' => $totalHadir,
+            
+            'totalTamu' => $totalTamu, 
+            'totalUndangan' => $totalUndangan, 
+            'events' => $events,
         ]);
     }
 
     // --- API STATISTIK PER EVENT (AJAX) ---
     public function eventStats($id)
     {
-        $totalRegistrasi = DB::table('pesertas')->where('idevent', $id)->where('status', 'Sudah Registrasi')->count();
+        $jumlahRegistrasi = DB::table('pesertas')->where('idevent', $id)->where('status', 'Sudah Registrasi')->count();
         $totalHadir = DB::table('pesertas')->where('idevent', $id)->where('status', 'Hadir')->count();
         $totalTamu = DB::table('pesertas')->where('idevent', $id)->sum('tamuyangdibawa');
         $totalUndangan = DB::table('pesertas')->where('idevent', $id)->count() + $totalTamu;
 
         return response()->json([
-            'totalRegistrasi' => $totalRegistrasi, 'totalHadir' => $totalHadir,
+            'jumlahRegistrasi' => $jumlahRegistrasi, 'totalHadir' => $totalHadir,
             'totalTamu' => $totalTamu, 'totalUndangan' => $totalUndangan,
         ]);
     }
 
-    // --- FITUR LAINNYA (EXPORT, DELETE, DLL) ---
-
+    // --- FITUR LAINNYA ---
     public function exportExcel(Request $request)
     {
         $idevent = $request->input('idevent', null);
@@ -310,7 +360,8 @@ class PesertaController extends Controller
             ->leftJoin(DB::raw("(SELECT pf.idpeserta, pf.jawaban AS nama FROM peserta_form pf JOIN event_labels el ON pf.idfield = el.id WHERE LOWER(el.label) = 'nama') AS f_nama"), 'pesertas.id', '=', 'f_nama.idpeserta')
             ->leftJoin(DB::raw("(SELECT pf.idpeserta, pf.jawaban AS email FROM peserta_form pf JOIN event_labels el ON pf.idfield = el.id WHERE LOWER(el.label) = 'email') AS f_email"), 'pesertas.id', '=', 'f_email.idpeserta')
             ->where(function ($q) use ($keyword) {
-                $q->whereRaw('LOWER(f_nama.nama) LIKE ?', ["%{$keyword}%"])->orWhereRaw('LOWER(f_email.email) LIKE ?', ["%{$keyword}%"]);
+                $q->whereRaw('LOWER(f_nama.nama) LIKE ?', ["%".strtolower($keyword)."%"])
+                  ->orWhereRaw('LOWER(f_email.email) LIKE ?', ["%".strtolower($keyword)."%"]);
             })
             ->select('pesertas.id', 'pesertas.kode', 'pesertas.status', 'events.nama as event_nama',
                 DB::raw('COALESCE(f_nama.nama, "-") as nama'), DB::raw('COALESCE(f_email.email, "-") as email')
@@ -447,11 +498,9 @@ class PesertaController extends Controller
             return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
         }
     }
-    // --- TAMBAHKAN DUA FUNCTION INI DI PALING BAWAH ---
 
     public function edit($id)
     {
-        // 1. Ambil data peserta & nama event
         $peserta = DB::table('pesertas')
             ->leftJoin('events', 'pesertas.idevent', '=', 'events.id')
             ->select('pesertas.*', 'events.nama as event_nama')
@@ -460,10 +509,8 @@ class PesertaController extends Controller
 
         if (!$peserta) abort(404);
 
-        // 2. Ambil struktur form (label) event tersebut
         $fields = DB::table('event_labels')->where('idevent', $peserta->idevent)->get();
 
-        // 3. Ambil jawaban lama peserta (di-map biar mudah dipanggil di view)
         $jawabanRaw = DB::table('peserta_form')
                         ->where('idpeserta', $id)
                         ->pluck('jawaban', 'idfield')
@@ -478,7 +525,7 @@ class PesertaController extends Controller
             'jawaban' => $jawabanRaw
         ]);
     }
-    // --- CHECK-IN AJAX (TANPA SELFIE) ---
+
     public function checkInAjax(Request $request) 
     {
         $kode = $request->kode;
@@ -492,7 +539,6 @@ class PesertaController extends Controller
             return response()->json(['status' => 'warning', 'message' => 'Peserta sudah check-in sebelumnya.']);
         }
 
-        // Update status hadir saja tanpa foto
         DB::table('pesertas')->where('id', $peserta->id)->update([
             'status' => 'Hadir',
             'jam_kedatangan' => now()
@@ -505,35 +551,28 @@ class PesertaController extends Controller
     {
         DB::beginTransaction();
         try {
-            // 1. Update Data Utama (Status, Kategori, Tamu)
             DB::table('pesertas')->where('id', $id)->update([
                 'status' => $request->input('status'),
                 'kategori' => $request->input('kategori'),
                 'tamuyangdibawa' => $request->input('tamuyangdibawa', 0),
             ]);
 
-            // 2. Update Data Form Dinamis (Nama, Email, HP, dll)
-            // Ambil semua field yang ada di event ini
             $fields = DB::table('event_labels')->where('idevent', $request->input('idevent'))->get();
 
             foreach ($fields as $field) {
-                // Ambil input dari form edit
                 $newValue = $request->input('field_' . $field->id);
                 
-                // Cek apakah data untuk field ini sudah ada sebelumnya?
                 $exists = DB::table('peserta_form')
                             ->where('idpeserta', $id)
                             ->where('idfield', $field->id)
                             ->exists();
 
                 if ($exists) {
-                    // Update jika ada
                     DB::table('peserta_form')
                         ->where('idpeserta', $id)
                         ->where('idfield', $field->id)
                         ->update(['jawaban' => $newValue ?? '']);
                 } else {
-                    // Insert baru jika sebelumnya kosong (misal field baru ditambahkan admin)
                     DB::table('peserta_form')->insert([
                         'idpeserta' => $id,
                         'idfield' => $field->id,
@@ -550,19 +589,18 @@ class PesertaController extends Controller
             return redirect()->back()->with('error', '❌ Gagal update: ' . $e->getMessage());
         }
     }
-    // --- FITUR BARU: VERIFIKASI WAJAH & CHECK-IN ---
+
     public function verifikasiWajah(Request $request)
     {
         $request->validate([
             'kode' => 'required',
-            'image' => 'required', // Format Base64
+            'image' => 'required',
         ]);
 
         try {
             $kode = $request->kode;
             $image = $request->image;
 
-            // 1. Cari Peserta berdasarkan Kode QR
             $peserta = DB::table('pesertas')->where('kode', $kode)->first();
 
             if (!$peserta) {
@@ -573,24 +611,18 @@ class PesertaController extends Controller
                 return response()->json(['status' => 'warning', 'message' => 'Peserta ini sudah Check-In sebelumnya.']);
             }
 
-            // 2. Proses Simpan Gambar Selfie
-            // Hapus header base64 (data:image/png;base64,...)
             $image_parts = explode(";base64,", $image);
-            $image_type_aux = explode("image/", $image_parts[0]);
             $image_base64 = base64_decode($image_parts[1]);
 
-            // Buat nama file unik
             $fileName = 'selfie_' . $peserta->kode . '_' . time() . '.png';
             $folderPath = public_path('uploads/kehadiran/');
 
-            // Buat folder jika belum ada
             if (!file_exists($folderPath)) {
                 mkdir($folderPath, 0777, true);
             }
 
             file_put_contents($folderPath . $fileName, $image_base64);
 
-            // 3. Update Data Peserta (Status Hadir + Foto)
             DB::table('pesertas')->where('id', $peserta->id)->update([
                 'status' => 'Hadir',
                 'jam_kedatangan' => now(),

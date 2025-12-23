@@ -5,59 +5,93 @@ use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\GaleriController;
 use App\Http\Controllers\Admin\PesertaController;
 use App\Http\Controllers\Admin\WebsiteController;
+use App\Http\Controllers\Admin\PengajuanController; 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 
-
+/*
+|--------------------------------------------------------------------------
+| GROUP 1: ADMIN DASHBOARD (Tanpa Prefix 'admin.')
+|--------------------------------------------------------------------------
+*/
 Route::middleware(['auth', 'role:admin'])->group(function () {
+    // Route ini bernama 'admin', penting untuk redirect login
     Route::get('/admin', [DashboardController::class, 'index'])->name('admin');
+    
+    Route::get('/dashboard', function () {
+        return Auth::user()->role == 'superadmin' ? redirect()->route('superadmin') : redirect()->route('admin');
+    })->name('dashboard');
 
     Route::resource('/admin/galeri', GaleriController::class)->names('admin.galeri');
-
-    // event
-    Route::get('/admin/printkartuevent/{id}', [EventController::class, 'printKartu'])->name('admin.printkartu');
-    Route::get('admin/event/download-qrcode/{id}', [EventController::class, 'showQrPage']);
-    Route::resource('/admin/event', EventController::class)->names('admin.event');
-    Route::post('admin/event/download-qrcode', [EventController::class, 'downloadQRCodes']);
-    Route::get('/admin/eventlabel/{idevent}', [EventController::class, 'eventlabel'])->name('admin.eventlabel');
-    Route::post('/admin/eventlabelsimpan', [EventController::class, 'eventlabelsimpan'])->name('admin.eventlabelsimpan');
-    Route::put('/admin/eventlabelupdate/{id}', [EventController::class, 'eventlabelupdate'])->name('admin.eventlabelsimpan');
-    Route::put('/admin/eventlabelupdate/{id}', [EventController::class, 'eventlabelupdate'])->name('admin.eventlabelupdate');
-    Route::delete('/admin/eventlabelhapus/{id}', [EventController::class, 'eventlabelhapus'])->name('admin.eventlabelhapus');
-    Route::get('/admin/eventhadir/{kode}', [EventController::class, 'eventhadir'])->name('admin.eventhadir');
-    Route::get('/admin/eventhadir-confirm/{kode}', [EventController::class, 'eventhadirConfirm'])->name('admin.eventhadir.confirm');
-    Route::post('/admin/eventhadir-save/{kode}', [EventController::class, 'eventhadirSave'])->name('admin.eventhadir.save');
-
-    // peserta
-    Route::get('/admin/peserta', [PesertaController::class, 'index'])->name('admin.peserta.index');
-    Route::get('/admin/peserta/print-struk/{id}', [PesertaController::class, 'printStruk'])->name('admin.peserta.print-struk');
-    Route::get('admin/event-stats/{id}', [PesertaController::class, 'eventStats']);
-    Route::get('/admin/pesertadetail/{id}', [PesertaController::class, 'detail'])->name('admin.peserta.detail');
-    Route::delete('/admin/peserta/{id}', [PesertaController::class, 'destroy'])->name('admin.peserta.destroy');
-    Route::get('/admin/peserta/search', [PesertaController::class, 'search'])->name('admin.peserta.search');
-    Route::get('/admin/peserta/tambah', [PesertaController::class, 'tambah'])->name('admin.peserta.tambah');
-    Route::post('/admin/peserta/tambah', [PesertaController::class, 'tambahSimpan'])->name('admin.peserta.tambah.simpan');
-    Route::get('/admin/peserta/event-fields/{idevent}', [PesertaController::class, 'getEventFields'])->name('admin.peserta.event-fields');
-    Route::get('/admin/peserta/export', [PesertaController::class, 'exportExcel'])->name('admin.peserta.export');
-
-    Route::get('/admin/eventpeserta/{id}', [PesertaController::class, 'eventpeserta'])->name('admin.eventpeserta');
-    Route::get('/admin/eventpesertatambah/{id}', [PesertaController::class, 'eventpesertatambah'])->name('admin.eventpesertatambah');
-    Route::post('/admin/eventpesertasimpan/{id}', [PesertaController::class, 'eventpesertasimpan'])->name('admin.eventpesertasimpan');
-
-    Route::get('/admin/website', [WebsiteController::class, 'index'])->name('admin.website');
-    Route::put('/admin/website/update', [WebsiteController::class, 'update'])->name('admin.website.update');
-    // Route Edit & Update Peserta
-Route::get('admin/peserta/{id}/edit', [App\Http\Controllers\admin\PesertaController::class, 'edit'])->name('admin.peserta.edit');
-Route::put('admin/peserta/{id}', [App\Http\Controllers\admin\PesertaController::class, 'update'])->name('admin.peserta.update');
-Route::post('admin/checkin-ajax', [App\Http\Controllers\admin\PesertaController::class, 'checkInAjax'])->name('admin.peserta.checkin.ajax');
-// Route Verifikasi Wajah (Selfie)
-Route::post('admin/verifikasi-wajah', [App\Http\Controllers\admin\PesertaController::class, 'verifikasiWajah'])->name('admin.peserta.verifikasi');
 });
 
+/*
+|--------------------------------------------------------------------------
+| GROUP 2: ADMIN MENU UTAMA
+|--------------------------------------------------------------------------
+| KITA UBAH MIDDLEWARE JADI 'role:admin' AGAR TIDAK FORBIDDEN
+*/
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    
+    // --- 1. PENGAJUAN EVENT (GUEST) ---
+    Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
+    Route::get('/pengajuan/{id}/approve', [PengajuanController::class, 'approve'])->name('pengajuan.approve');
+    Route::get('/pengajuan/{id}/reject', [PengajuanController::class, 'reject'])->name('pengajuan.reject');
+    Route::delete('/pengajuan/{id}', [PengajuanController::class, 'destroy'])->name('pengajuan.destroy');
+
+    // --- 2. MANAJEMEN EVENT ---
+    Route::resource('/event', EventController::class)->names('event'); 
+    
+    Route::get('/event/download-qrcode/{id}', [EventController::class, 'showQrPage']);
+    Route::post('/event/download-qrcode', [EventController::class, 'downloadQRCodes']);
+    Route::get('/printkartuevent/{id}', [EventController::class, 'printKartu'])->name('printkartu');
+    
+    // Event Label
+    Route::get('/eventlabel/{idevent}', [EventController::class, 'eventlabel'])->name('eventlabel');
+    Route::post('/eventlabelsimpan', [EventController::class, 'eventlabelsimpan'])->name('eventlabelsimpan');
+    Route::put('/eventlabelupdate/{id}', [EventController::class, 'eventlabelupdate'])->name('eventlabelupdate');
+    Route::delete('/eventlabelhapus/{id}', [EventController::class, 'eventlabelhapus'])->name('eventlabelhapus');
+    
+    // Kehadiran
+    Route::get('/eventhadir/{kode}', [EventController::class, 'eventhadir'])->name('eventhadir');
+    Route::get('/eventhadir-confirm/{kode}', [EventController::class, 'eventhadirConfirm'])->name('eventhadir.confirm');
+    Route::post('/eventhadir-save/{kode}', [EventController::class, 'eventhadirSave'])->name('eventhadir.save');
+
+    // --- 3. MANAJEMEN PESERTA ---
+    Route::get('/peserta', [PesertaController::class, 'index'])->name('peserta.index');
+    Route::get('/peserta/tambah', [PesertaController::class, 'tambah'])->name('peserta.tambah');
+    Route::post('/peserta/tambah', [PesertaController::class, 'tambahSimpan'])->name('peserta.tambah.simpan');
+    Route::get('/peserta/export', [PesertaController::class, 'exportExcel'])->name('peserta.export');
+    Route::get('/peserta/search', [PesertaController::class, 'search'])->name('peserta.search');
+    
+    Route::get('/pesertadetail/{id}', [PesertaController::class, 'detail'])->name('peserta.detail');
+    Route::get('/peserta/print-struk/{id}', [PesertaController::class, 'printStruk'])->name('peserta.print-struk');
+    Route::get('peserta/{id}/edit', [PesertaController::class, 'edit'])->name('peserta.edit');
+    Route::put('peserta/{id}', [PesertaController::class, 'update'])->name('peserta.update');
+    Route::delete('/peserta/{id}', [PesertaController::class, 'destroy'])->name('peserta.destroy');
+    
+    Route::get('/eventpeserta/{id}', [PesertaController::class, 'eventpeserta'])->name('eventpeserta');
+    Route::get('/eventpesertatambah/{id}', [PesertaController::class, 'eventpesertatambah'])->name('eventpesertatambah');
+    Route::post('/eventpesertasimpan/{id}', [PesertaController::class, 'eventpesertasimpan'])->name('eventpesertasimpan');
+    Route::get('/peserta/event-fields/{idevent}', [PesertaController::class, 'getEventFields'])->name('peserta.event-fields');
+    Route::get('event-stats/{id}', [PesertaController::class, 'eventStats']);
+
+    Route::post('checkin-ajax', [PesertaController::class, 'checkInAjax'])->name('peserta.checkin.ajax');
+    Route::post('verifikasi-wajah', [PesertaController::class, 'verifikasiWajah'])->name('peserta.verifikasi');
+
+    // --- 4. WEBSITE SETTING ---
+    Route::get('/website', [WebsiteController::class, 'index'])->name('website');
+    Route::put('/website/update', [WebsiteController::class, 'update'])->name('website.update');
+});
+
+/*
+|--------------------------------------------------------------------------
+| GROUP 3: KHUSUS SUPERADMIN
+|--------------------------------------------------------------------------
+*/
 Route::middleware(['auth', 'role:superadmin'])->group(function () {
     Route::get('/superadmin', [DashboardController::class, 'index'])->name('superadmin');
-
     Route::resource('/superadmin/galeri', GaleriController::class)->names('superadmin.galeri');
-
-    Route::get('/superadmin/website', [WebsiteController::class, 'index'])->name('superadmin.website');
-    Route::put('/superadmin/website/update', [WebsiteController::class, 'update'])->name('superadmin.website.update');
+    Route::get('/superadmin/website', [App\Http\Controllers\Superadmin\WebsiteController::class, 'index'])->name('superadmin.website');
+    Route::put('/superadmin/website/update', [App\Http\Controllers\Superadmin\WebsiteController::class, 'update'])->name('superadmin.website.update');
 });

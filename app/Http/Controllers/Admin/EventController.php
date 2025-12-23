@@ -66,6 +66,7 @@ class EventController extends Controller
                     $btn .= '<button class="btn btn-warning btn-sm btnEdit"
                     data-id="' . $row->id . '"
                     data-nama="' . e($row->nama) . '"
+                    data-kategori="' . e($row->kategori) . '"
                     data-deskripsi="' . $deskripsiAttr . '"
                     data-tanggal="' . $row->tanggal . '"
                     data-selfie="' . $row->wajib_selfie . '">  <i class="fas fa-edit"></i>
@@ -312,6 +313,7 @@ class EventController extends Controller
     {
         $data = $request->validate([
             'nama' => 'required|string|max:255',
+            'kategori' => 'nullable|string|max:50', // <--- TAMBAHKAN INI
             'deskripsi' => 'nullable|string',
             'tanggal' => 'required|date',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png',
@@ -379,6 +381,7 @@ class EventController extends Controller
 
         $data = $request->validate([
             'nama' => 'required|string|max:255',
+            'kategori' => 'nullable|string|max:50', // <--- TAMBAHKAN INI
             'deskripsi' => 'nullable|string',
             'tanggal' => 'required|date',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png',

@@ -75,6 +75,20 @@
                                 <input type="file" name="background" class="form-control" accept="image/*">
                             </div>
                         </div>
+                        <div class="form-group mb-3">
+    <label>Kategori Event</label>
+    <select name="kategori" id="kategori" class="form-control">
+        <option value="Musik">Musik</option>
+        <option value="Seminar">Seminar</option>
+        <option value="Olahraga">Olahraga</option>
+        <option value="Workshop">Workshop</option>
+        <option value="Workshop">Wedding</option>
+        <option value="Workshop">Gathering</option>
+        <option value="Lainnya">Lainnya</option>
+    </select>
+    {{-- Atau bisa pakai Input Text biasa jika mau bebas ketik --}}
+    {{-- <input type="text" name="kategori" id="kategori" class="form-control" placeholder="Contoh: Musik"> --}}
+</div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
@@ -132,6 +146,18 @@
                                 <input type="file" name="background" class="form-control" accept="image/*">
                             </div>
                         </div>
+                        <div class="form-group mb-3">
+    <label>Kategori Event</label>
+    <select name="kategori" id="kategori" class="form-control">
+        <option value="Musik">Musik</option>
+        <option value="Seminar">Seminar</option>
+        <option value="Olahraga">Olahraga</option>
+        <option value="Workshop">Workshop</option>
+        <option value="Lainnya">Lainnya</option>
+    </select>
+    {{-- Atau bisa pakai Input Text biasa jika mau bebas ketik --}}
+    {{-- <input type="text" name="kategori" id="kategori" class="form-control" placeholder="Contoh: Musik"> --}}
+</div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>

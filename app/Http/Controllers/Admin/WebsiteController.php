@@ -46,8 +46,8 @@ class WebsiteController extends Controller
             'tokped'    => 'nullable|string|max:255',
             'gmaps'     => 'required|string',
             'jambuka'   => 'required|string',
-            'icon'      => 'nullable|image|mimes:jpeg,png,jpg,ico,webp|max:1024',
-            'logo'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'icon'      => 'nullable|image|mimes:jpeg,png,jpg,ico,webp|max:10240',
+            'logo'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
         if ($request->hasFile('icon')) {
