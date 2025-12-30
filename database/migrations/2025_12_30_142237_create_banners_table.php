@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+   public function up()
+{
+    Schema::create('banners', function (Blueprint $table) {
+        $table->id();
+        $table->string('gambar'); // Wajib ada (path foto)
+        $table->string('judul')->nullable(); // Boleh kosong (sesuai request)
+        $table->text('deskripsi')->nullable(); // Boleh kosong (sesuai request)
+        $table->integer('urutan')->default(0); // Opsional: untuk mengatur urutan slide
+        $table->boolean('is_active')->default(true); // Opsional: untuk hide/show
+        $table->timestamps();
+    });
+}
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('banners');
+    }
+};

@@ -149,11 +149,7 @@
                         <div class="form-group mb-3">
     <label>Kategori Event</label>
     <select name="kategori" id="kategori" class="form-control">
-        <option value="Musik">Musik</option>
-        <option value="Seminar">Seminar</option>
-        <option value="Olahraga">Olahraga</option>
-        <option value="Workshop">Workshop</option>
-        <option value="Lainnya">Lainnya</option>
+        <option value="Musik">Wedding</option>
     </select>
     {{-- Atau bisa pakai Input Text biasa jika mau bebas ketik --}}
     {{-- <input type="text" name="kategori" id="kategori" class="form-control" placeholder="Contoh: Musik"> --}}

@@ -1,336 +1,224 @@
 @extends('layouts.main')
+
 @section('content')
+    {{-- CSS Swiper --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
     <style>
-        /* --- HERO CAROUSEL --- */
-        .hero-carousel .carousel-item {
-            height: 90vh;
-            min-height: 600px;
-            position: relative;
+        /* --- FONT & COLOR SETUP --- */
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Lato:wght@300;400&family=Great+Vibes&display=swap');
+
+        :root {
+            --main-orange: #C2410C;
+            --light-orange: #FFF7ED;
+            --text-dark: #431407;
+            --text-muted: #7C2D12;
+            --swiper-theme-color: #fff;
         }
 
-        .hero-carousel img {
-            object-fit: cover;
-            height: 100%;
-            width: 100%;
-            filter: brightness(0.5);
+        body {
+            background-color: var(--light-orange);
+            font-family: 'Lato', sans-serif;
+            color: var(--text-dark);
         }
 
-        .hero-caption {
-            background: rgba(16, 20, 38, 0.7); /* Glassmorphism Dark Navy */
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(140, 198, 63, 0.3);
-            border-radius: 30px;
-            padding: 3rem;
-            max-width: 850px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-        }
-
-        /* Tombol Login di Hero */
-        .btn-login-hero {
-            border: 2px solid #fff;
-            color: #fff;
-            border-radius: 50px;
-            padding: 12px 35px;
-            font-weight: 700;
-            transition: all 0.3s ease;
-            text-decoration: none;
+        /* --- 1. SWIPER / HERO SECTION --- */
+        .swiper { width: 100%; height: 80vh; min-height: 450px; }
+        @media (max-width: 768px) { .swiper { height: 40vh; min-height: 250px; } }
+        
+        .swiper-slide { position: relative; overflow: hidden; background-color: #000; }
+        
+        /* PERBAIKAN DI SINI: MENGHAPUS TRANSITION & TRANSFORM AGAR GAMBAR DIAM */
+        .swiper-slide img { 
+            display: block; 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            /* Tidak ada transition atau transform */
         }
         
-        .btn-login-hero:hover {
-            background: #fff;
-            color: var(--navy-bg);
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
-        }
+        .img-darken { filter: brightness(0.60); }
 
-        /* --- EVENT CARD --- */
+        /* --- NAVIGATION BUTTONS --- */
+        .swiper-button-next, .swiper-button-prev { background-color: rgba(255, 255, 255, 0.2); backdrop-filter: blur(5px); width: 50px; height: 50px; border-radius: 50%; color: #fff; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.3); }
+        .swiper-button-next::after, .swiper-button-prev::after { font-size: 20px; font-weight: bold; }
+        .swiper-button-next:hover, .swiper-button-prev:hover { background-color: var(--main-orange); border-color: var(--main-orange); transform: scale(1.1); box-shadow: 0 0 15px rgba(194, 65, 12, 0.5); }
+        @media (max-width: 768px) { .swiper-button-next, .swiper-button-prev { display: none; } }
+
+        /* --- CAPTION / CARD --- */
+        .hero-caption-container { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; z-index: 10; }
+        .hero-caption { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 16px; padding: 3rem; max-width: 700px; width: 90%; text-align: center; color: #fff; box-shadow: 0 15px 40px rgba(0,0,0,0.3); animation: fadeUp 0.8s ease-out; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .accent-script { font-family: 'Great Vibes', cursive; color: #FFEDD5; font-size: 2.8rem; line-height: 1.2; display: block; margin-bottom: 5px; }
+        .hero-title { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-weight: 700; margin-bottom: 1rem; text-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+        .hero-desc { font-size: 1.1rem; margin-bottom: 2rem; color: #f8f8f8; font-weight: 300; }
+        .btn-banner { background-color: var(--main-orange); color: white; border-radius: 50px; padding: 12px 40px; font-family: 'Cormorant Garamond', serif; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; transition: all 0.3s; border: none; }
+        .btn-banner:hover { background-color: #9A3412; color: white; transform: translateY(-3px); }
+
+        /* --- 2. SEARCH BOX --- */
+        .search-section { padding: 3rem 0; background: var(--light-orange); position: relative; z-index: 5; }
+        .search-card { background: #fff; padding: 2.5rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(194, 65, 12, 0.08); border: 1px solid rgba(194, 65, 12, 0.1); }
+        .swiper-pagination-bullet-active { background-color: var(--main-orange) !important; }
+
+        /* --- 3. EVENT CARD --- */
         .event-card {
             border: none;
-            border-radius: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(194, 65, 12, 0.08);
             overflow: hidden;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            background: #fff;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
             height: 100%;
+            transition: all 0.3s ease;
+            background: white;
             display: flex;
             flex-direction: column;
         }
-
-        .event-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
-        }
-
-        .event-img-wrapper {
-            position: relative;
-            overflow: hidden;
-            height: 240px;
-            background-color: var(--navy-bg); /* Fallback color */
-        }
-
-        .event-img-wrapper img {
-            transition: transform 0.6s ease;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .event-card:hover .event-img-wrapper img {
-            transform: scale(1.1);
-        }
-
-        /* --- DEFAULT IMAGE PLACEHOLDER --- */
-        .event-placeholder {
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, var(--navy-bg), #232946);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .event-placeholder::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-            background-size: 15px 15px;
-            opacity: 0.5;
-        }
-
-        .event-placeholder i {
-            font-size: 6rem;
-            color: var(--lime-accent);
-            opacity: 0.8;
-            transform: rotate(-15deg);
-            transition: transform 0.5s ease;
-            text-shadow: 0 10px 20px rgba(0,0,0,0.3);
-        }
-
-        .event-card:hover .event-placeholder i {
-            transform: rotate(0deg) scale(1.1);
-            color: #fff;
-        }
-
-        /* Badge Tanggal */
-        .event-date-badge {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background: rgba(16, 20, 38, 0.9);
-            border: 1px solid var(--lime-accent);
-            border-radius: 12px;
-            padding: 8px 15px;
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-            font-weight: bold;
-            color: var(--lime-accent);
-            z-index: 5;
-            backdrop-filter: blur(4px);
-        }
-
-        /* Badge Kategori Baru */
+        .event-card:hover { transform: translateY(-8px); box-shadow: 0 15px 40px rgba(194, 65, 12, 0.18); }
+        .event-img-wrapper { position: relative; height: 250px; overflow: hidden; }
+        .event-img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .event-card:hover .event-img-wrapper img { transform: scale(1.05); } /* Zoom hanya untuk card event kecil di bawah */
+        
+        .date-badge { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.95); color: var(--main-orange); padding: 8px 12px; border-radius: 8px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); font-family: 'Cormorant Garamond', serif; }
+        
         .category-badge {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            background: var(--lime-accent);
-            color: var(--navy-bg);
-            padding: 5px 15px;
-            border-radius: 50px;
-            font-weight: bold;
-            font-size: 0.8rem;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            z-index: 5;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            position: absolute; top: 15px; left: 15px; background: var(--main-orange); color: #fff;
+            padding: 6px 18px; border-radius: 50px; font-size: 0.8rem; text-transform: uppercase;
+            letter-spacing: 1px; font-weight: 600; box-shadow: 0 4px 10px rgba(194, 65, 12, 0.3);
         }
-
-        .event-title {
-            font-weight: 800;
-            color: var(--navy-bg);
-            margin-bottom: 12px;
-            line-height: 1.4;
-            font-size: 1.35rem;
-        }
-
-        .event-desc {
-            color: #64748b;
-            font-size: 0.95rem;
-            line-height: 1.6;
-            margin-bottom: 1.5rem;
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        /* Styling Filter */
-        .filter-container {
-            max-width: 400px;
-            margin: 0 auto;
-            position: relative;
-        }
-        .form-select-custom {
-            border: 2px solid #eee;
-            border-radius: 50px;
-            padding: 12px 25px;
-            font-weight: 600;
-            color: #555;
-            background-color: #f8f9fa;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        .form-select-custom:hover, .form-select-custom:focus {
-            border-color: var(--lime-accent);
-            background-color: #fff;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-            outline: none;
-        }
+        .card-body { padding: 2rem !important; text-align: center; display: flex; flex-direction: column; flex-grow: 1; }
+        .event-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.5rem; }
     </style>
 
-    <div class="container-fluid p-0 mb-5 hero-carousel">
-        <div id="header-carousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
-            <div class="carousel-inner">
-                @forelse ($banner as $i => $b)
-                    <div class="carousel-item {{ $i == 0 ? 'active' : '' }}">
-                        <img class="w-100" src="{{ asset('uploads/galeri/' . $b->gambar) }}" alt="Image {{ $b->judul }}">
-                        <div class="carousel-caption d-flex align-items-center justify-content-center h-100">
-                            <div class="hero-caption text-center animate__animated animate__fadeInUp">
-                                <span class="badge bg-transparent border border-light mb-3 px-3 py-2 text-uppercase tracking-wider rounded-pill text-light">Featured Event</span>
-                                <h1 class="display-3 text-white fw-bold mb-4" style="text-shadow: 0 2px 10px rgba(0,0,0,0.5);">{{ $b->judul }}</h1>
-                                <p class="fs-5 text-light mb-5 d-none d-md-block">{{ $b->keterangan }}</p>
-                                
-                                <div class="d-flex justify-content-center gap-3">
-                                    <a href="#event-list" class="btn btn-primary rounded-pill py-3 px-5 fw-bold shadow-lg">
-                                        Lihat Event <i class="bi bi-arrow-down-circle ms-2"></i>
-                                    </a>
-                                    
-                                    @guest
-                                        <a href="{{ route('login') }}" class="btn-login-hero">
-                                            Login Akun <i class="bi bi-box-arrow-in-right ms-2"></i>
-                                        </a>
-                                    @endguest
+    {{-- BAGIAN 1: HERO SLIDER --}}
+    <div class="container-fluid p-0">
+        <div class="swiper mySwiper">
+            <div class="swiper-wrapper">
+                @forelse ($banner as $b)
+                    <div class="swiper-slide">
+                        <img src="{{ asset('uploads/galeri/' . $b->gambar) }}" 
+                             class="{{ ($b->judul) ? 'img-darken' : '' }}" 
+                             alt="Banner Event">
+
+                        @if($b->judul)
+                            <div class="hero-caption-container">
+                                <div class="hero-caption">
+                                    <span class="accent-script">Save The Date</span>
+                                    <h1 class="hero-title">{{ $b->judul }}</h1>
+                                    @if($b->keterangan)
+                                        <p class="hero-desc d-none d-md-block">{{ $b->keterangan }}</p>
+                                    @endif
+                                    <div class="mt-4">
+                                        <a href="#event-list" class="btn-banner">Lihat Koleksi</a>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        @endif
                     </div>
                 @empty
-                    <div class="carousel-item active">
-                        <div class="w-100 bg-dark" style="height: 100vh;"></div>
-                        <div class="carousel-caption d-flex align-items-center justify-content-center h-100">
-                            <div class="hero-caption text-center">
-                                <h1 class="display-4 text-white fw-bold">Selamat Datang di E-PASS</h1>
-                                <p class="text-white-50">Platform Event Terpercaya</p>
+                    <div class="swiper-slide">
+                        <img src="{{ asset('img/hero-banner.jpg') }}" class="img-darken" alt="Default">
+                        <div class="hero-caption-container">
+                            <div class="hero-caption">
+                                <span class="accent-script">Welcome to</span>
+                                <h1 class="hero-title">BUKUTAMU.ID</h1>
                             </div>
                         </div>
                     </div>
                 @endforelse
             </div>
-
-            @if (count($banner) > 1)
-                <button class="carousel-control-prev" type="button" data-bs-target="#header-carousel" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#header-carousel" data-bs-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                </button>
-            @endif
+            <div class="swiper-pagination"></div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
         </div>
     </div>
 
-    <div class="container py-5" id="event-list">
-        <div class="text-center mb-4 wow fadeInUp" data-wow-delay="0.1s">
-            <h5 style="color: var(--lime-accent);" class="text-uppercase fw-bold mb-2">Jelajahi Event</h5>
-            <h2 class="display-5 fw-bold mb-0" style="color: var(--navy-bg);">Event Terbaru</h2>
-            <div class="mt-3" style="width: 80px; height: 5px; background: var(--lime-accent); margin: 0 auto; border-radius: 50px;"></div>
-        </div>
-
-        {{-- 🔥 FILTER KATEGORI (BARU) 🔥 --}}
-        <div class="filter-container mb-5 wow fadeInUp" data-wow-delay="0.2s">
-            <form action="{{ url('/') }}#event-list" method="GET">
-                <div class="input-group">
-                    <select name="kategori" class="form-select form-select-custom text-center" onchange="this.form.submit()">
-                        <option value="">📂 Tampilkan Semua Kategori</option>
-                        @if(isset($kategoriList))
-                            @foreach($kategoriList as $kat)
-                                <option value="{{ $kat->kategori }}" {{ (isset($selectedKategori) && $selectedKategori == $kat->kategori) ? 'selected' : '' }}>
-                                    {{ $kat->kategori }}
-                                </option>
-                            @endforeach
-                        @endif
-                    </select>
+    {{-- BAGIAN 2: PENCARIAN --}}
+    <div class="search-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="text-center mb-4">
+                        <span class="accent-script" style="color: var(--main-orange); font-size: 2rem;">Find Invitation</span>
+                        <h2 class="display-6 fw-bold">Cari Undangan Anda</h2>
+                    </div>
+                    <div class="search-card">
+                        <form action="{{ url('/') }}#event-list" method="GET">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-9">
+                                    <label class="fw-bold mb-2" style="color: var(--text-dark)">Nama Mempelai / Event</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-4" style="border-color: #FED7AA;"><i class="bi bi-search text-muted"></i></span>
+                                        <input type="text" name="cari" list="mempelaiOptions" class="form-control border-start-0 rounded-end-pill py-3" placeholder="Ketik nama..." value="{{ request('cari') }}" autocomplete="off" style="border-color: #FED7AA; box-shadow: none;">
+                                    </div>
+                                    <datalist id="mempelaiOptions">
+                                        @if(isset($mempelaiList)) @foreach($mempelaiList as $namaEvent) <option value="{{ $namaEvent }}"> @endforeach @endif
+                                    </datalist>
+                                </div>
+                                <div class="col-md-3">
+                                    <button class="btn btn-banner w-100 py-3" type="submit" style="border-radius: 50px; box-shadow: none;">Cari</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-            </form>
+            </div>
+        </div>
+    </div>
+
+    {{-- BAGIAN 3: LIST EVENT --}}
+    <div class="container pb-5" id="event-list">
+        <div class="text-center mb-5">
+             <span class="accent-script" style="color: var(--main-orange);">Our Collections</span>
+             <h2 class="display-6 fw-bold" style="font-family: 'Cormorant Garamond', serif;">Daftar Undangan Terbaru</h2>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-4 justify-content-center">
             @forelse ($events as $event)
-                <div class="col-12 col-sm-6 col-lg-4 wow fadeInUp" data-wow-delay="0.{{ $loop->iteration }}s">
+                <div class="col-md-6 col-lg-4">
                     <div class="card event-card">
                         <div class="event-img-wrapper">
-                            {{-- Badge Tanggal --}}
-                            <div class="event-date-badge">
-                                <div style="font-size: 1.4rem; line-height: 1;">{{ \Carbon\Carbon::parse($event->tanggal)->format('d') }}</div>
-                                <div style="font-size: 0.8rem; text-transform: uppercase;">{{ \Carbon\Carbon::parse($event->tanggal)->format('M') }}</div>
+                            <div class="date-badge">
+                                <div class="fs-3 fw-bold" style="line-height: 1;">{{ \Carbon\Carbon::parse($event->tanggal)->format('d') }}</div>
+                                <small class="text-uppercase" style="letter-spacing: 1px;">{{ \Carbon\Carbon::parse($event->tanggal)->format('M') }}</small>
                             </div>
-                            
-                            {{-- Badge Kategori (Jika Ada) --}}
-                            @if($event->kategori)
-                                <div class="category-badge">
-                                    {{ $event->kategori }}
-                                </div>
-                            @endif
-
-                            {{-- Gambar Event / Default Placeholder --}}
+                            <div class="category-badge">Wedding</div>
                             @if($event->background)
                                 <img src="{{ asset('storage/' . $event->background) }}" alt="{{ $event->nama }}">
                             @else
-                                <div class="event-placeholder">
-                                    <i class="bi bi-ticket-perforated-fill"></i>
+                                <div class="d-flex align-items-center justify-content-center h-100 bg-light" style="background-color: #FFEDD5;">
+                                    <i class="bi bi-heart-fill" style="font-size: 4rem; color: var(--main-orange); opacity: 0.5;"></i>
                                 </div>
                             @endif
                         </div>
-                        
-                        <div class="card-body p-4 d-flex flex-column h-100">
+                        <div class="card-body">
                             <h5 class="event-title">{{ $event->nama }}</h5>
-                            
-                            <div class="mb-3 text-muted small d-flex align-items-center">
-                                <i class="bi bi-calendar-event me-2" style="color: var(--lime-accent);"></i> 
+                            <div style="color: var(--main-orange); margin: 10px 0; font-size: 1.2rem;"><i class="bi bi-flower1"></i></div>
+                            <div class="mb-3 text-muted small text-uppercase" style="letter-spacing: 1px; font-weight: 500;">
                                 {{ \Carbon\Carbon::parse($event->tanggal)->translatedFormat('l, d F Y') }}
                             </div>
-                            
-                            <div class="event-desc flex-grow-1">
-                                {!! Str::limit(strip_tags($event->deskripsi), 120) !!}
+                            <div class="mt-auto">
+                                <a href="{{ url('event/' . $event->id) }}" class="btn btn-outline-dark rounded-pill px-4 py-2 stretched-link" style="border-color: #FED7AA; color: #C2410C; font-weight: 600;">Lihat Undangan</a>
                             </div>
-                            
-                            <a href="{{ url('event/' . $event->id) }}" class="btn btn-primary w-100 rounded-pill fw-bold mt-3 stretched-link">
-                                Daftar Sekarang <i class="bi bi-arrow-right ms-1"></i>
-                            </a>
                         </div>
                     </div>
                 </div>
             @empty
-                <div class="col-12 text-center py-5 wow fadeInUp">
-                    <div class="bg-white rounded-4 p-5 shadow-sm border border-light mx-auto" style="max-width: 600px;">
-                        <div class="mb-3">
-                            <i class="bi bi-search text-muted" style="font-size: 4rem;"></i>
-                        </div>
-                        <h4 class="text-dark fw-bold">Tidak ada event ditemukan</h4>
-                        <p class="text-muted">Untuk kategori: <strong>{{ $selectedKategori ?? 'yang dipilih' }}</strong></p>
-                        
-                        {{-- Tombol Reset --}}
-                        @if(request('kategori'))
-                            <a href="{{ url('/') }}#event-list" class="btn btn-outline-primary rounded-pill mt-3 px-4">
-                                <i class="bi bi-arrow-counterclockwise me-2"></i> Tampilkan Semua Event
-                            </a>
-                        @endif
-                    </div>
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">Tidak ada data event ditemukan.</p>
                 </div>
             @endforelse
         </div>
     </div>
+
+    {{-- SCRIPTS SWIPER --}}
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        var swiper = new Swiper(".mySwiper", {
+            loop: true,
+            effect: "fade", /* Fade antar slide tetap aktif agar transisi halus */
+            speed: 1000,
+            autoplay: { delay: 3000, disableOnInteraction: false },
+            pagination: { el: ".swiper-pagination", clickable: true },
+            navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+        });
+    </script>
 @endsection

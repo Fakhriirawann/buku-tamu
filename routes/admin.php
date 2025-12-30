@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 
 /*
 |--------------------------------------------------------------------------
-| GROUP 1: ADMIN DASHBOARD (Tanpa Prefix 'admin.')
+| GROUP 1: ADMIN DASHBOARD (Tanpa Prefix URL 'admin.', tapi cek role)
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:admin'])->group(function () {
@@ -29,7 +29,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 |--------------------------------------------------------------------------
 | GROUP 2: ADMIN MENU UTAMA
 |--------------------------------------------------------------------------
-| KITA UBAH MIDDLEWARE JADI 'role:admin' AGAR TIDAK FORBIDDEN
+| Semua route di sini otomatis punya prefix URL '/admin/...' 
+| dan prefix Nama Route 'admin....'
 */
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     
@@ -52,7 +53,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/eventlabelupdate/{id}', [EventController::class, 'eventlabelupdate'])->name('eventlabelupdate');
     Route::delete('/eventlabelhapus/{id}', [EventController::class, 'eventlabelhapus'])->name('eventlabelhapus');
     
-    // Kehadiran
+    // Kehadiran (Manual / Scan via URL)
     Route::get('/eventhadir/{kode}', [EventController::class, 'eventhadir'])->name('eventhadir');
     Route::get('/eventhadir-confirm/{kode}', [EventController::class, 'eventhadirConfirm'])->name('eventhadir.confirm');
     Route::post('/eventhadir-save/{kode}', [EventController::class, 'eventhadirSave'])->name('eventhadir.save');
@@ -63,7 +64,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/peserta/tambah', [PesertaController::class, 'tambahSimpan'])->name('peserta.tambah.simpan');
     Route::get('/peserta/export', [PesertaController::class, 'exportExcel'])->name('peserta.export');
     Route::get('/peserta/search', [PesertaController::class, 'search'])->name('peserta.search');
-    
+    Route::get('/peserta/print-struk/{id}', [PesertaController::class, 'printStruk'])->name('peserta.print-struk');
     Route::get('/pesertadetail/{id}', [PesertaController::class, 'detail'])->name('peserta.detail');
     Route::get('/peserta/print-struk/{id}', [PesertaController::class, 'printStruk'])->name('peserta.print-struk');
     Route::get('peserta/{id}/edit', [PesertaController::class, 'edit'])->name('peserta.edit');
@@ -76,8 +77,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/peserta/event-fields/{idevent}', [PesertaController::class, 'getEventFields'])->name('peserta.event-fields');
     Route::get('event-stats/{id}', [PesertaController::class, 'eventStats']);
 
-    Route::post('checkin-ajax', [PesertaController::class, 'checkInAjax'])->name('peserta.checkin.ajax');
-    Route::post('verifikasi-wajah', [PesertaController::class, 'verifikasiWajah'])->name('peserta.verifikasi');
+    // --- 🔴 PERBAIKAN ROUTE AJAX (PENTING) 🔴 ---
+    // Karena sudah ada group 'admin.', nama di bawah cukup 'checkin.ajax'
+    // Hasil gabungan: 'admin.checkin.ajax' (Sesuai panggilan di Blade)
+    Route::post('checkin-ajax', [PesertaController::class, 'checkInAjax'])->name('checkin.ajax');
+    Route::post('verifikasi-wajah', [PesertaController::class, 'verifikasiWajah'])->name('verifikasi.wajah');
 
     // --- 4. WEBSITE SETTING ---
     Route::get('/website', [WebsiteController::class, 'index'])->name('website');

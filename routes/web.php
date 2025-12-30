@@ -17,9 +17,12 @@ Route::get('/event/{id}', [HomeController::class, 'event']);
 Route::post('/eventdaftar/{id}', [HomeController::class, 'eventdaftar']);
 Route::get('/event/{id}/registrasi-success', [HomeController::class, 'registrasiSuccess'])->name('event.registrasi.success');
 
-// --- ROUTE GUEST PENGAJUAN (INI YANG DICARI ERROR TADI) ---
+// --- ROUTE GUEST PENGAJUAN
 Route::get('/ajukan-event', [GuestEventController::class, 'create'])->name('ajukan.create');
 Route::post('/ajukan-event', [GuestEventController::class, 'store'])->name('ajukan.store');
+Route::get('/ajukan-event/sukses', function () {
+    return view('guest_event_success');
+})->name('ajukan.success');
 
 // --- Order & Midtrans ---
 Route::post('/order', [OrderController::class, 'store'])->name('order.store');

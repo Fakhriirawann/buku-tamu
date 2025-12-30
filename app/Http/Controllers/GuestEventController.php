@@ -51,9 +51,14 @@ class GuestEventController extends Controller
             'lokasi' => $request->lokasi,
             'deskripsi' => $request->deskripsi,
             'poster' => $posterPath,
-            'status' => 'pending'
+            'status' => 'pending',
+            'wajib_selfie' => $request->has('wajib_selfie') ? 1 : 0
         ]);
 
-        return redirect()->back()->with('success', 'Event berhasil diajukan! Admin akan meninjau event Anda.');
+        return redirect()->route('ajukan.success')->with([
+        'success' => 'Pengajuan berhasil!',
+        'nama_pengaju' => $request->nama_pengaju, // Kirim nama agar tampil di halaman sukses
+        'nama_event' => $request->nama_event      // Kirim nama event
+    ]);
     }
 }

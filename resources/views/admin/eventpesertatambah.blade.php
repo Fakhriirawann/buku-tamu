@@ -11,7 +11,6 @@
             <input type="hidden" name="submit_token" value="{{ uniqid('submit_', true) }}">
 
             <div id="peserta-container">
-                <!-- Row pertama peserta -->
                 <div class="peserta-row mb-3 border p-3 position-relative">
                     <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 remove-row"
                         style="display:none;">
@@ -28,11 +27,26 @@
 
                             @php $name = 'field_' . $field->id . '[]'; @endphp
 
+                            {{-- 1. TIPE TEXT --}}
                             @if ($field->type == 'text')
                                 <input type="text" name="{{ $name }}" class="form-control"
                                     {{ $field->required ? 'required' : '' }}>
+                            
+                            {{-- 2. 🔥 TIPE EMAIL (INI YANG HILANG SEBELUMNYA) 🔥 --}}
+                            @elseif ($field->type == 'email')
+                                <input type="email" name="{{ $name }}" class="form-control" placeholder="nama@email.com"
+                                    {{ $field->required ? 'required' : '' }}>
+
+                            {{-- 3. TIPE NUMBER --}}
+                            @elseif ($field->type == 'number')
+                                <input type="number" name="{{ $name }}" class="form-control"
+                                    {{ $field->required ? 'required' : '' }}>
+
+                            {{-- 4. TIPE TEXTAREA --}}
                             @elseif ($field->type == 'textarea')
                                 <textarea name="{{ $name }}" class="form-control" {{ $field->required ? 'required' : '' }}></textarea>
+                            
+                            {{-- 5. TIPE SELECT --}}
                             @elseif ($field->type == 'select')
                                 @php $options = explode(',', $field->options); @endphp
                                 <select name="{{ $name }}" class="form-control"
@@ -42,8 +56,11 @@
                                         <option value="{{ trim($opt) }}">{{ trim($opt) }}</option>
                                     @endforeach
                                 </select>
+                            
+                            {{-- 6. TIPE RADIO --}}
                             @elseif ($field->type == 'radio')
                                 @php $options = explode(',', $field->options); @endphp
+                                <div>
                                 @foreach ($options as $opt)
                                     <div class="form-check form-check-inline">
                                         <input class="form-check-input" type="radio" name="{{ $name }}"
@@ -51,20 +68,29 @@
                                         <label class="form-check-label">{{ trim($opt) }}</label>
                                     </div>
                                 @endforeach
+                                </div>
+
+                            {{-- 7. TIPE CHECKBOX --}}
                             @elseif ($field->type == 'checkbox')
                                 @php $options = explode(',', $field->options); @endphp
+                                <div>
                                 @foreach ($options as $opt)
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="{{ $name }}[]"
+                                        <input class="form-check-input" type="checkbox" name="{{ $name }}"
                                             value="{{ trim($opt) }}">
                                         <label class="form-check-label">{{ trim($opt) }}</label>
                                     </div>
                                 @endforeach
+                                </div>
+
+                            {{-- 8. TIPE DATE --}}
                             @elseif ($field->type == 'date')
                                 <input type="date" name="{{ $name }}" class="form-control"
                                     {{ $field->required ? 'required' : '' }}>
-                            @elseif ($field->type == 'number')
-                                <input type="number" name="{{ $name }}" class="form-control"
+                            
+                            {{-- 9. FALLBACK (Jaga-jaga jika tipe tidak dikenali, munculkan text) --}}
+                            @else
+                                <input type="text" name="{{ $name }}" class="form-control"
                                     {{ $field->required ? 'required' : '' }}>
                             @endif
                         </div>
@@ -116,8 +142,6 @@
                 isSubmitting = true;
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan data...';
-
-                // Disable juga tombol tambah
                 addBtn.disabled = true;
             });
 
@@ -129,6 +153,10 @@
                 newRow.querySelectorAll('input, textarea, select').forEach(el => {
                     if (el.type === 'checkbox' || el.type === 'radio') {
                         el.checked = false;
+                        // Fix: pastikan name radio unik per row jika diperlukan, 
+                        // tapi karena ini array field_id[], biasanya tidak masalah untuk checkbox/select.
+                        // Namun untuk Radio, browser akan menganggapnya satu grup besar jika name-nya sama persis.
+                        // Untuk saat ini kita biarkan standar array Laravel.
                     } else {
                         el.value = '';
                     }

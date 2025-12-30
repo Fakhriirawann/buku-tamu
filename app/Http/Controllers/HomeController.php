@@ -4,35 +4,46 @@ namespace App\Http\Controllers;
 
 use App\Mail\PendaftaranEventMail;
 use App\Models\Galeri;
-use App\Models\Kategori;
-use App\Models\Produk;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class HomeController extends Controller
 {
-    public function index(Request $request) // Tambahkan Request $request
+    public function index(Request $request) 
     {
         $banner = Galeri::where('keygaleri', 'banner')->get();
         $website = DB::table('website')->first();
         
-        // --- LOGIKA FILTER KATEGORI ---
         $query = DB::table('events');
 
-        // Jika ada request kategori, filter datanya
+        // 1. FILTER KATEGORI (Hanya jika user memilih lewat dropdown)
+        // Kita HAPUS default 'Pernikahan' agar Musik/Seminar tetap bisa muncul datanya
         if ($request->has('kategori') && $request->kategori != null) {
             $query->where('kategori', $request->kategori);
         }
 
-        // Ambil data (tetap urut tanggal terbaru)
+        // 2. PENCARIAN NAMA (FIX ERROR)
+        // Menggunakan kolom 'nama', BUKAN 'nama_event'
+        if ($request->has('cari') && $request->cari != null) {
+            $query->where('nama', 'like', '%' . $request->cari . '%');
+        }
+
+        // Ambil data event
         $events = $query->orderBy('tanggal', 'desc')->get();
 
-        // Ambil daftar kategori unik untuk dropdown filter
+        // 3. DATA NAMA UNTUK SEARCH (Autocomplete)
+        // Mengambil semua nama dari tabel events untuk saran pencarian
+        $mempelaiList = DB::table('events')
+                        ->select('nama')
+                        ->distinct()
+                        ->pluck('nama');
+
+        // Ambil daftar kategori untuk filter
         $kategoriList = DB::table('events')
                         ->select('kategori')
                         ->whereNotNull('kategori')
@@ -44,66 +55,40 @@ class HomeController extends Controller
             'active' => 'home',
             'banner' => $banner,
             'events' => $events,
-            'kategoriList' => $kategoriList, // Kirim list kategori ke view
-            'selectedKategori' => $request->kategori // Kirim kategori yang sedang dipilih
+            'kategoriList' => $kategoriList,
+            'selectedKategori' => $request->kategori,
+            'mempelaiList' => $mempelaiList 
         ]);
     }
 
+    // ... (JANGAN HAPUS function event, registrasiSuccess, eventdaftar di bawahnya) ...
+    
     public function event($id)
     {
-        // Ambil event
         $event = DB::table('events')->where('id', $id)->first();
-
-        if (!$event) {
-            abort(404, 'Event tidak ditemukan');
-        }
-
-        // Ambil field dinamis dari event_labels
-        $fields = DB::table('event_labels')
-            ->where('idevent', $id)
-            ->get();
+        if (!$event) abort(404, 'Event tidak ditemukan');
+        $fields = DB::table('event_labels')->where('idevent', $id)->get();
         $website = DB::table('website')->first();
-
-
         return view('event', [
-            'title' => $website->nama,
-            'active' => 'home',
-            'event' => $event,
-            'fields' => $fields,
+            'title' => $website->nama, 'active' => 'home', 'event' => $event, 'fields' => $fields,
         ]);
     }
 
     public function registrasiSuccess($id)
     {
         $event = DB::table('events')->where('id', $id)->first();
-        if (!$event) {
-            abort(404, 'Event tidak ditemukan');
-        }
-
+        if (!$event) abort(404, 'Event tidak ditemukan');
         $kode = session('registrasi_kode');
         $qrcode = session('registrasi_qrcode');
         $nama = session('registrasi_nama');
         $eventNama = session('registrasi_event');
-
-        if (!$kode) {
-            return redirect()->route('event', ['id' => $id])
-                ->with('error', 'Session expired. Silakan daftar ulang.');
-        }
-
+        if (!$kode) return redirect()->route('event', ['id' => $id])->with('error', 'Session expired.');
         $website = DB::table('website')->first();
-
         return view('event_success', [
-            'title' => 'Registrasi Berhasil',
-            'active' => 'home',
-            'event' => $event,
-            'kode' => $kode,
-            'qrcode' => $qrcode,
-            'nama' => $nama,
-            'eventNama' => $eventNama,
-            'website' => $website,
+            'title' => 'Registrasi Berhasil', 'active' => 'home', 'event' => $event, 'kode' => $kode,
+            'qrcode' => $qrcode, 'nama' => $nama, 'eventNama' => $eventNama, 'website' => $website,
         ]);
     }
-
 
     public function eventdaftar(Request $request, $id)
     {

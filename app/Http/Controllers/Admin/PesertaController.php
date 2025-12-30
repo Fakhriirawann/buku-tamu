@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\admin;
+namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Mail\PendaftaranEventMail;
@@ -207,9 +207,18 @@ class PesertaController extends Controller
         }
 
         // 5. Hapus
-        $btn .= '<button class="btn btn-danger btn-sm btnHapus ms-1" data-id="' . $row->id . '" title="Hapus"><i class="fas fa-trash"></i></button>';
-
+      // 5. Hapus (Update: Tambahkan data-nama agar JS lebih stabil)
+        $btn .= '<button class="btn btn-danger btn-sm btnHapus ms-1" 
+                  data-id="' . $row->id . '" 
+                  data-nama="' . htmlspecialchars($row->nama) . '" 
+                  title="Hapus">
+                  <i class="fas fa-trash"></i>
+                 </button>';
         $btn .= '</div>';
+        if ($row->status == 'Hadir') {
+        $urlPrint = route('admin.peserta.print-struk', $row->id);
+        $btn .= '<a href="'.$urlPrint.'" target="_blank" class="btn btn-dark btn-sm" title="Cetak Struk"><i class="fas fa-print"></i></a>';
+    }
         return $btn;
     }
 
@@ -326,21 +335,6 @@ class PesertaController extends Controller
             'title' => 'Peserta', 'active' => 'peserta', 'user' => Auth::user(), 'peserta' => $peserta, 'jawaban' => $jawaban,
         ]);
     }
-
-    public function printStruk($id)
-    {
-        $peserta = DB::table('pesertas')->where('id', $id)->first();
-        if (!$peserta) { abort(404, 'Peserta tidak ditemukan'); }
-
-        $nama = DB::table('peserta_form')
-            ->join('event_labels', 'event_labels.id', '=', 'peserta_form.idfield')
-            ->where('peserta_form.idpeserta', $id)->whereRaw("LOWER(event_labels.label) = 'nama'")->value('peserta_form.jawaban');
-
-        $peserta->nama = $nama ?: 'Peserta-' . $id;
-        $peserta->qrcodeUrl = asset($peserta->qrcode);
-        return view('admin.peserta_print_struk', compact('peserta'));
-    }
-
     public function eventpesertatambah($idevent)
     {
         $fields = DB::table('event_labels')->where('idevent', $idevent)->get();
@@ -526,26 +520,39 @@ class PesertaController extends Controller
         ]);
     }
 
-    public function checkInAjax(Request $request) 
-    {
-        $kode = $request->kode;
-        $peserta = DB::table('pesertas')->where('kode', $kode)->first();
+    // Tambahkan ini di PesertaController.php
+public function checkInAjax(Request $request) 
+{
+    $kode = $request->kode;
+    // Cari peserta berdasarkan kode
+    $peserta = DB::table('pesertas')->where('kode', $kode)->first();
 
-        if (!$peserta) {
-            return response()->json(['status' => 'error', 'message' => 'Kode QR tidak ditemukan!']);
-        }
-
-        if ($peserta->status == 'Hadir') {
-            return response()->json(['status' => 'warning', 'message' => 'Peserta sudah check-in sebelumnya.']);
-        }
-
-        DB::table('pesertas')->where('id', $peserta->id)->update([
-            'status' => 'Hadir',
-            'jam_kedatangan' => now()
-        ]);
-
-        return response()->json(['status' => 'success', 'message' => '✅ Check-In Berhasil (Tanpa Selfie).']);
+    if (!$peserta) {
+        return response()->json(['status' => 'error', 'message' => '❌ Kode QR tidak ditemukan!']);
     }
+
+    if ($peserta->status == 'Hadir') {
+        return response()->json(['status' => 'warning', 'message' => '⚠️ Peserta ini SUDAH Check-In sebelumnya.']);
+    }
+
+    // Update Status jadi Hadir
+    DB::table('pesertas')->where('id', $peserta->id)->update([
+        'status' => 'Hadir',
+        'jam_kedatangan' => now()
+    ]);
+
+    // Cari nama peserta untuk pesan sukses
+    $nama = DB::table('peserta_form')
+            ->join('event_labels', 'event_labels.id', '=', 'peserta_form.idfield')
+            ->where('peserta_form.idpeserta', $peserta->id)
+            ->where('event_labels.label', 'Nama')
+            ->value('jawaban') ?? 'Peserta';
+
+    return response()->json([
+        'status' => 'success', 
+        'message' => "✅ Berhasil! $nama dinyatakan HADIR."
+    ]);
+}
 
     public function update(Request $request, $id)
     {
@@ -638,4 +645,26 @@ class PesertaController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Gagal: ' . $e->getMessage()]);
         }
     }
+    public function printStruk($id)
+{
+    // 1. Ambil Data Peserta & Event
+    $peserta = DB::table('pesertas')
+        ->join('events', 'pesertas.idevent', '=', 'events.id')
+        ->where('pesertas.id', $id)
+        ->select('pesertas.*', 'events.nama as event_nama', 'events.lokasi', 'events.tanggal as event_tanggal')
+        ->first();
+
+    if (!$peserta) {
+        return abort(404);
+    }
+
+    // 2. Ambil Nama Peserta (Dari tabel dinamis peserta_form)
+    $nama = DB::table('peserta_form')
+        ->join('event_labels', 'event_labels.id', '=', 'peserta_form.idfield')
+        ->where('peserta_form.idpeserta', $id)
+        ->where('event_labels.label', 'Nama') // Asumsi labelnya 'Nama'
+        ->value('jawaban') ?? 'Peserta';
+
+    return view('admin.struk_peserta', compact('peserta', 'nama'));
+}
 }

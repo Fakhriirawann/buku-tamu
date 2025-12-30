@@ -23,61 +23,74 @@ class PengajuanController extends Controller
 
   public function approve($id)
     {
+        // 1. Ambil Data Pengajuan
         $pengajuan = \App\Models\PengajuanEvent::findOrFail($id);
         
-        // 1. PINDAHKAN GAMBAR POSTER (Jika Ada)
+        // 2. Proses Pindahkan Poster (Jika Ada)
         $backgroundPath = null;
         if ($pengajuan->poster) {
             $oldPath = public_path('uploads/pengajuan/' . $pengajuan->poster);
             
-            // Cek apakah file ada sebelum copy
+            // Cek fisik file
             if (file_exists($oldPath)) {
                 $newFilename = 'approved-' . $pengajuan->poster;
                 $newPath = public_path('storage/events/background/' . $newFilename); 
                 
-                // Pastikan folder tujuan ada
+                // Buat folder jika belum ada
                 if (!file_exists(dirname($newPath))) {
                     mkdir(dirname($newPath), 0755, true);
                 }
 
+                // Copy file
                 copy($oldPath, $newPath);
                 $backgroundPath = 'events/background/' . $newFilename;
             }
         }
 
-        // 2. BUAT EVENT BARU DI DATABASE
-        $newEvent = \App\Models\Event::create([
-            'nama' => $pengajuan->nama_event,
-            'kategori' => $pengajuan->kategori,
-            'deskripsi' => $pengajuan->deskripsi,
-            'tanggal' => $pengajuan->tanggal,
-            'lokasi' => $pengajuan->lokasi,
-            'background' => $backgroundPath,
-            'wajib_selfie' => 0 
-        ]);
-
-        // 3. 🔥 FIX UTAMA: GENERATE DEFAULT FIELDS (NAMA, EMAIL, HP) 🔥
-        // Tanpa ini, form tambah peserta akan kosong!
-        $defaultFields = [
-            ['label' => 'Nama', 'type' => 'text', 'required' => 1],
-            ['label' => 'Email', 'type' => 'email', 'required' => 1],
-            ['label' => 'No Telepon', 'type' => 'number', 'required' => 1],
-        ];
-
-        foreach ($defaultFields as $field) {
-            \Illuminate\Support\Facades\DB::table('event_labels')->insert([
-                'idevent' => $newEvent->id,
-                'label' => $field['label'],
-                'type' => $field['type'],
-                'required' => $field['required'],
-                'options' => null
+        // 3. BUAT EVENT BARU DI TABEL EVENTS
+        // Gunakan DB Transaction agar aman
+        \Illuminate\Support\Facades\DB::beginTransaction();
+        try {
+            $newEvent = \App\Models\Event::create([
+                'nama' => $pengajuan->nama_event,
+                'kategori' => $pengajuan->kategori,
+                'deskripsi' => $pengajuan->deskripsi,
+                'tanggal' => $pengajuan->tanggal,
+                'lokasi' => $pengajuan->lokasi,
+                'background' => $backgroundPath,
+                'wajib_selfie' => $pengajuan->wajib_selfie
             ]);
+
+            // 4. 🔥 FIX UTAMA: GENERATE KOLOM OTOMATIS (NAMA, EMAIL, HP) 🔥
+            // Array kolom standar yang wajib ada
+            $defaultFields = [
+                ['label' => 'Nama', 'type' => 'text', 'required' => 1],
+                ['label' => 'Email', 'type' => 'email', 'required' => 1], // <-- Pastikan ini ada
+                ['label' => 'No Telepon', 'type' => 'number', 'required' => 1],
+            ];
+
+            // Masukkan ke tabel event_labels
+            foreach ($defaultFields as $field) {
+                \Illuminate\Support\Facades\DB::table('event_labels')->insert([
+                    'idevent' => $newEvent->id,
+                    'label' => $field['label'],
+                    'type' => $field['type'],
+                    'required' => $field['required'],
+                    'options' => null
+                ]);
+            }
+
+            // 5. Update Status Pengajuan Jadi Diterima
+            $pengajuan->update(['status' => 'diterima']);
+            
+            \Illuminate\Support\Facades\DB::commit();
+
+            return redirect()->route('admin.event.index')->with('success', 'Event berhasil disetujui dan Form Pendaftaran (Nama, Email, HP) telah dibuat!');
+
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal menyetujui event: ' . $e->getMessage());
         }
-
-        // 4. UPDATE STATUS PENGAJUAN
-        $pengajuan->update(['status' => 'diterima']);
-
-        return redirect()->route('admin.event.index')->with('success', 'Event disetujui dan Form Pendaftaran berhasil dibuat!');
     }
 
     public function reject($id)

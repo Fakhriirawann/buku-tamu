@@ -73,12 +73,12 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="judul" class="form-label">Judul</label>
-                        <input type="text" name="judul" id="judul" class="form-control" required>
+                        <input type="text" name="judul" id="judul" class="form-control">
                     </div>
 
                     <div class="mb-3">
                         <label for="keterangan" class="form-label">Keterangan</label>
-                        <input type="text" name="keterangan" id="keterangan" class="form-control" required>
+                        <input type="text" name="keterangan" id="keterangan" class="form-control">
                     </div>
 
                     <div class="mb-3">
