@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} | Superadmin E-PASS</title>
-    <link rel="shortcut icon" href="{{ asset('img/' . $website->icon) }}">
+    <link rel="shortcut icon" href="{{ asset('img/' . ($website->icon ?? 'favicon.ico')) }}">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -132,7 +132,7 @@
             <div class="container-fluid">
                 @yield('content')
             </div>
-            <footer class="footer text-center">© {{ date('Y') }} {{ $website->nama }}</footer>
+            <footer class="footer text-center">© {{ date('Y') }} {{ $website->nama ?? 'BUKUTAMU.ID' }}</footer>
         </div>
     </div>
 

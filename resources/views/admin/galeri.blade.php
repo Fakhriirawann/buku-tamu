@@ -111,11 +111,11 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label for="edit-judul" class="form-label">Judul</label>
-                            <input type="text" name="judul" id="edit-judul" class="form-control" required>
+                            <input type="text" name="judul" id="edit-judul" class="form-control">
                         </div>
                         <div class="mb-3">
                             <label for="edit-keterangan" class="form-label">Keterangan</label>
-                            <input type="text" name="keterangan" id="edit-keterangan" class="form-control" required>
+                            <input type="text" name="keterangan" id="edit-keterangan" class="form-control">
                         </div>
                         <div class="mb-3">
                             <label for="edit-gambar" class="form-label">Gambar Baru (opsional)</label>

@@ -25,7 +25,7 @@
     .wedding-bg {
         min-height: 100vh;
         width: 100%;
-        background: url('{{ asset('img/hero-banner.jpg') }}') no-repeat center center/cover;
+        background: url('{{ asset('img/bg-pengajuan.jpg') }}') no-repeat center center/cover;
         background-attachment: fixed;
         display: flex;
         align-items: center;
@@ -38,7 +38,9 @@
         content: '';
         position: absolute;
         top: 0; left: 0; right: 0; bottom: 0;
-        background: rgba(67, 20, 7, 0.4); /* Overlay */
+        background: radial-gradient(circle at center, rgba(67, 20, 7, 0.4) 0%, rgba(46, 16, 5, 0.65) 100%);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
         z-index: 1;
     }
 

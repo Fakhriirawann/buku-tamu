@@ -297,7 +297,7 @@
                 let check = confirm("Kode QR Terbaca: " + kode + "\nProses Check-In?");
                 if(!check) return;
                 $.ajax({
-                    url: "{{ route('admin.peserta.checkin.ajax') }}", type: "POST", data: { kode: kode },
+                    url: "{{ route('admin.checkin.ajax') }}", type: "POST", data: { kode: kode },
                     success: function(res) { alert(res.message); location.reload(); },
                     error: function(err) { alert("Gagal Check-In."); }
                 });
@@ -388,7 +388,7 @@
                 $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Memproses...');
 
                 $.ajax({
-                    url: "{{ route('admin.peserta.verifikasi') }}", type: "POST", data: { kode: kode, image: imageBase64 },
+                    url: "{{ route('admin.verifikasi.wajah') }}", type: "POST", data: { kode: kode, image: imageBase64 },
                     success: function(res) {
                         if(res.status === 'success') { alert(res.message); location.reload(); } 
                         else { alert(res.message); location.reload(); }

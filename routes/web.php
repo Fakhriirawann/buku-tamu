@@ -13,7 +13,7 @@ use App\Http\Controllers\Admin\PengajuanController;
 
 // --- Public Routes ---
 Route::get('/', [HomeController::class, 'index']);
-Route::get('/event/{id}', [HomeController::class, 'event']);
+Route::get('/event/{id}', [HomeController::class, 'event'])->name('event');
 Route::post('/eventdaftar/{id}', [HomeController::class, 'eventdaftar']);
 Route::get('/event/{id}/registrasi-success', [HomeController::class, 'registrasiSuccess'])->name('event.registrasi.success');
 

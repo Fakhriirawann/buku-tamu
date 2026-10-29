@@ -37,7 +37,7 @@
 
                                         @if (hasPermission('produk', 'delete'))
                                             <form id="delete-form-{{ $w->idproduk }}"
-                                                action="{{ route('admin.produk.destroy', $w->idproduk) }}" method="POST"
+                                                action="{{ route('superadmin.produk.destroy', $w->idproduk) }}" method="POST"
                                                 style="display:inline;">
                                                 @csrf
                                                 @method('DELETE')
@@ -61,7 +61,7 @@
     <div class="modal fade" id="tambah" data-bs-backdrop="static" tabindex="-1" aria-labelledby="tambahLabel"
         aria-hidden="true">
         <div class="modal-dialog">
-            <form action="{{ route('admin.produk.store') }}" method="POST" class="modal-content">
+            <form action="{{ route('superadmin.produk.store') }}" method="POST" class="modal-content">
                 @csrf
                 <div class="modal-header">
                     <h5 class="modal-title" id="tambahLabel">Tambah Produk</h5>

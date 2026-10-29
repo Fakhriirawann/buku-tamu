@@ -14,14 +14,14 @@ use Illuminate\Support\Facades\Auth;
 | GROUP 1: ADMIN DASHBOARD (Tanpa Prefix URL 'admin.', tapi cek role)
 |--------------------------------------------------------------------------
 */
+// Dashboard router based on role (accessible to any authenticated user)
+Route::middleware('auth')->get('/dashboard', function () {
+    return Auth::user()->role == 'superadmin' ? redirect()->route('superadmin') : redirect()->route('admin');
+})->name('dashboard');
+
 Route::middleware(['auth', 'role:admin'])->group(function () {
     // Route ini bernama 'admin', penting untuk redirect login
     Route::get('/admin', [DashboardController::class, 'index'])->name('admin');
-    
-    Route::get('/dashboard', function () {
-        return Auth::user()->role == 'superadmin' ? redirect()->route('superadmin') : redirect()->route('admin');
-    })->name('dashboard');
-
     Route::resource('/admin/galeri', GaleriController::class)->names('admin.galeri');
 });
 
@@ -66,7 +66,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/peserta/search', [PesertaController::class, 'search'])->name('peserta.search');
     Route::get('/peserta/print-struk/{id}', [PesertaController::class, 'printStruk'])->name('peserta.print-struk');
     Route::get('/pesertadetail/{id}', [PesertaController::class, 'detail'])->name('peserta.detail');
-    Route::get('/peserta/print-struk/{id}', [PesertaController::class, 'printStruk'])->name('peserta.print-struk');
     Route::get('peserta/{id}/edit', [PesertaController::class, 'edit'])->name('peserta.edit');
     Route::put('peserta/{id}', [PesertaController::class, 'update'])->name('peserta.update');
     Route::delete('/peserta/{id}', [PesertaController::class, 'destroy'])->name('peserta.destroy');
@@ -77,25 +76,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/peserta/event-fields/{idevent}', [PesertaController::class, 'getEventFields'])->name('peserta.event-fields');
     Route::get('event-stats/{id}', [PesertaController::class, 'eventStats']);
 
-    // --- 🔴 PERBAIKAN ROUTE AJAX (PENTING) 🔴 ---
-    // Karena sudah ada group 'admin.', nama di bawah cukup 'checkin.ajax'
-    // Hasil gabungan: 'admin.checkin.ajax' (Sesuai panggilan di Blade)
+    // --- AJAX Check-in & Verifikasi Wajah ---
     Route::post('checkin-ajax', [PesertaController::class, 'checkInAjax'])->name('checkin.ajax');
     Route::post('verifikasi-wajah', [PesertaController::class, 'verifikasiWajah'])->name('verifikasi.wajah');
 
     // --- 4. WEBSITE SETTING ---
     Route::get('/website', [WebsiteController::class, 'index'])->name('website');
     Route::put('/website/update', [WebsiteController::class, 'update'])->name('website.update');
-});
-
-/*
-|--------------------------------------------------------------------------
-| GROUP 3: KHUSUS SUPERADMIN
-|--------------------------------------------------------------------------
-*/
-Route::middleware(['auth', 'role:superadmin'])->group(function () {
-    Route::get('/superadmin', [DashboardController::class, 'index'])->name('superadmin');
-    Route::resource('/superadmin/galeri', GaleriController::class)->names('superadmin.galeri');
-    Route::get('/superadmin/website', [App\Http\Controllers\Superadmin\WebsiteController::class, 'index'])->name('superadmin.website');
-    Route::put('/superadmin/website/update', [App\Http\Controllers\Superadmin\WebsiteController::class, 'update'])->name('superadmin.website.update');
 });

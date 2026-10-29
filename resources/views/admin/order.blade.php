@@ -61,7 +61,7 @@
 
                                         @if (hasPermission('order', 'delete'))
                                             <form id="delete-form-{{ $t->id }}"
-                                                action="{{ route('admin.order.destroy', $t->id) }}" method="POST"
+                                                action="{{ route('superadmin.order.destroy', $t->id) }}" method="POST"
                                                 style="display:inline;">
                                                 @csrf
                                                 @method('DELETE')

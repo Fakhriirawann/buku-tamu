@@ -350,7 +350,7 @@
                     <script>Swal.fire({icon: 'error', title: 'Oops...', text:"{{ session('error') }}", confirmButtonColor: '#C2410C'})</script>
                 @endif
                 @if (session('success'))
-                    <script>Swal.fire({icon: 'success', title: 'Berhasil', text: "{{ session('succes') }}", showConfirmButton: false, timer: 1500})</script>
+                    <script>Swal.fire({icon: 'success', title: 'Berhasil', text: "{{ session('success') }}", showConfirmButton: false, timer: 1500})</script>
                 @endif
                 @if ($errors->any())
                     <div class="alert alert-danger" style="border-radius: 10px;">

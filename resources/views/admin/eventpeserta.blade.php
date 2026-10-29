@@ -591,7 +591,7 @@
                 let kode = btn.getAttribute('data-kode');
                 let qrUrl = btn.getAttribute('data-qr');
                 let waLink = btn.getAttribute('data-wa');
-                let logoUrl = "{{ asset('img/logo.png') }}";
+                let logoUrl = "{{ !empty($website->logo) ? asset('img/' . $website->logo) : asset('img/logo.png') }}";
                 
                 const imgLogo = new Image(); imgLogo.crossOrigin = "Anonymous"; imgLogo.src = logoUrl;
                 imgLogo.onload = () => { loadQrCode(imgLogo); };
@@ -927,7 +927,7 @@
                 let kode = btn.getAttribute('data-kode');
                 let qrUrl = btn.getAttribute('data-qr');
                 let waLink = btn.getAttribute('data-wa');
-                let logoUrl = "{{ asset('img/logo.png') }}";
+                let logoUrl = "{{ !empty($website->logo) ? asset('img/' . $website->logo) : asset('img/logo.png') }}";
                 
                 const imgLogo = new Image(); imgLogo.crossOrigin = "Anonymous"; imgLogo.src = logoUrl;
                 imgLogo.onload = () => { loadQrCode(imgLogo); };

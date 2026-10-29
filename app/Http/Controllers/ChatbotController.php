@@ -36,9 +36,9 @@ class ChatbotController extends Controller
         $eventContext = "";
         if ($events->count() > 0) {
             foreach ($events as $ev) {
-                $tgl = Carbon::parse($ev->tanggal)->translatedFormat('d F Y');
-                $harga = "Rp " . number_format($ev->harga, 0, ',', '.');
-                $eventContext .= "- Event: {$ev->nama}\n  Tanggal: {$tgl}\n  Lokasi: {$ev->lokasi}\n  Harga: {$harga}\n  Deskripsi: " . \Illuminate\Support\Str::limit($ev->deskripsi, 100) . "\n\n";
+                $harga = !empty($ev->harga) ? "Rp " . number_format((float)$ev->harga, 0, ',', '.') : "Gratis / RSVP";
+                $lokasi = $ev->lokasi ?? 'Sesuai Undangan';
+                $eventContext .= "- Event: {$ev->nama}\n  Tanggal: {$tgl}\n  Lokasi: {$lokasi}\n  Harga: {$harga}\n  Deskripsi: " . \Illuminate\Support\Str::limit(strip_tags($ev->deskripsi ?? ''), 100) . "\n\n";
             }
         } else {
             $eventContext = "Belum ada event mendatang yang terjadwal.";

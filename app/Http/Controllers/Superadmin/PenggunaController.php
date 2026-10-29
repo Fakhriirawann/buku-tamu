@@ -11,7 +11,7 @@ use App\Models\UserPermission;
 use App\Models\MenuPermission;
 use Illuminate\Support\Facades\Auth;
 
-class PenggunaCOntroller extends Controller
+class PenggunaController extends Controller
 {
     public function index()
     {

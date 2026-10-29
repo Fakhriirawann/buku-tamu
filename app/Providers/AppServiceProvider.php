@@ -22,6 +22,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         require_once app_path('Helpers/helpers.php');
-        View::share('website', Website::first());
+        try {
+            View::share('website', Website::first());
+        } catch (\Throwable $e) {
+            View::share('website', null);
+        }
     }
 }
