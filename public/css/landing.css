@@ -1,0 +1,904 @@
+/* ==========================================================================
+   LANDING / INDEX PAGE STYLES - EDITORIAL LUXURY, CLEAN & PRODUCT-FIRST
+   ZERO PHOTOS IN HERO • ZERO DUMMY DATA • SOPHISTICATED MOTIONS
+   BUKUTAMU.ID
+   ========================================================================== */
+
+:root {
+    --brand-primary: #C2410C;       /* Terracotta Deep Orange */
+    --brand-hover: #9A3412;
+    --brand-accent: #EA580C;
+    --brand-soft: #FFF7ED;
+    --brand-border: #FED7AA;
+    --brand-glow: rgba(194, 65, 12, 0.15);
+    --text-heading: #1C1917;        /* Deep Charcoal */
+    --text-body: #44403C;           /* Muted Espresso */
+    --text-light: #78716C;
+    --bg-page: #FAF6F0;             /* Warm Editorial Canvas */
+    --surface-white: #FFFFFF;
+    --border-light: rgba(194, 65, 12, 0.12);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+[id] {
+    scroll-margin-top: 95px;
+}
+
+body {
+    background-color: var(--bg-page);
+    font-family: 'Lato', sans-serif;
+    color: var(--text-body);
+    overflow-x: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   0. SCROLL PROGRESS BAR & NAVBAR DYNAMIC MOTION
+   -------------------------------------------------------------------------- */
+#scroll-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3.5px;
+    background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent), #F59E0B);
+    width: 0%;
+    z-index: 9999;
+    transition: width 0.1s ease-out;
+}
+
+/* Dynamic Navbar Scroll State */
+.navbar-wedding {
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.navbar-wedding.scrolled {
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    box-shadow: 0 10px 30px rgba(67, 20, 7, 0.08) !important;
+    border-bottom: 1px solid rgba(194, 65, 12, 0.15) !important;
+    padding: 0.6rem 0 !important;
+}
+
+/* Nav Link Hover & Active Motion */
+.navbar-wedding .nav-link {
+    position: relative;
+    padding-bottom: 4px;
+    transition: color 0.25s ease;
+}
+
+.navbar-wedding .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--brand-primary);
+    transition: width 0.3s ease, left 0.3s ease;
+    border-radius: 2px;
+}
+
+.navbar-wedding .nav-link:hover::after,
+.navbar-wedding .nav-link.active::after {
+    width: 100%;
+    left: 0;
+}
+
+/* --------------------------------------------------------------------------
+   SCROLL REVEAL UTILITIES
+   -------------------------------------------------------------------------- */
+.reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.reveal.reveal-scale {
+    transform: scale(0.95) translateY(20px);
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: translate(0) scale(1);
+}
+
+.reveal-delay-1 { transition-delay: 0.12s; }
+.reveal-delay-2 { transition-delay: 0.22s; }
+.reveal-delay-3 { transition-delay: 0.32s; }
+.reveal-delay-4 { transition-delay: 0.42s; }
+
+/* --------------------------------------------------------------------------
+   1. HERO SECTION (REDESIGNED: CENTERED STAGE, ZERO PHOTOS, ZERO DUMMY DATA)
+   -------------------------------------------------------------------------- */
+.hero-section-centered {
+    position: relative;
+    padding: 5.5rem 0 4.5rem;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FAF6F0 100%);
+    border-bottom: 1px solid var(--border-light);
+    overflow: hidden;
+    text-align: center;
+}
+
+/* Architectural Micro-Grid Background */
+.hero-section-centered::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: 
+        radial-gradient(rgba(194, 65, 12, 0.08) 1.2px, transparent 1.2px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+/* Eyebrow Label with Animated Pulse Dot */
+.hero-eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 20px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--brand-border);
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--brand-primary);
+    margin-bottom: 1.75rem;
+    box-shadow: 0 2px 10px rgba(194, 65, 12, 0.06);
+    backdrop-filter: blur(6px);
+}
+
+.ping-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 10px;
+    height: 10px;
+}
+
+.ping-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: #10B981;
+    opacity: 0.75;
+    animation: pingEffect 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.ping-dot {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #10B981;
+}
+
+@keyframes pingEffect {
+    75%, 100% {
+        transform: scale(2.2);
+        opacity: 0;
+    }
+}
+
+/* Main Display Headline */
+.hero-heading-main {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 3.8rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--text-heading);
+    margin-bottom: 1.4rem;
+    letter-spacing: -0.5px;
+    max-width: 860px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.serif-italic-accent {
+    font-style: italic;
+    color: var(--brand-primary);
+    position: relative;
+    display: inline-block;
+}
+
+.hero-lead-centered {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--text-body);
+    margin-bottom: 2.5rem;
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Search Box Terintegrasi di Hero Stage (Fungsional Nyata) */
+.hero-search-wrapper {
+    max-width: 680px;
+    margin: 0 auto 2.5rem;
+    background: #ffffff;
+    border: 1.5px solid var(--brand-border);
+    border-radius: 14px;
+    padding: 8px 10px 8px 18px;
+    box-shadow: 0 16px 36px rgba(67, 20, 7, 0.08), 0 0 0 1px rgba(194, 65, 12, 0.05);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-search-wrapper:focus-within {
+    border-color: var(--brand-primary);
+    box-shadow: 0 20px 45px rgba(194, 65, 12, 0.16), 0 0 0 4px rgba(194, 65, 12, 0.12);
+    transform: translateY(-2px);
+}
+
+.hero-search-icon {
+    color: var(--brand-primary);
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.hero-search-input {
+    border: none;
+    background: transparent;
+    font-size: 1.02rem;
+    color: var(--text-heading);
+    outline: none;
+    width: 100%;
+    padding: 10px 0;
+}
+
+.hero-search-input::placeholder {
+    color: #A8A29E;
+    font-size: 0.95rem;
+}
+
+.hero-search-btn {
+    background-color: var(--brand-primary);
+    color: #ffffff;
+    border-radius: 9px;
+    border: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 12px 24px;
+    white-space: nowrap;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(194, 65, 12, 0.25);
+}
+
+.hero-search-btn:hover {
+    background-color: var(--brand-hover);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(194, 65, 12, 0.35);
+}
+
+/* Quick Action Row di Bawah Search */
+.hero-quick-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 3.5rem;
+}
+
+.btn-hero-primary {
+    background-color: var(--brand-primary);
+    color: #ffffff !important;
+    padding: 13px 30px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 6px 18px rgba(194, 65, 12, 0.22);
+    border: none;
+}
+
+.btn-hero-primary:hover {
+    background-color: var(--brand-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(194, 65, 12, 0.32);
+}
+
+.btn-hero-secondary {
+    background-color: #ffffff;
+    color: var(--text-heading) !important;
+    padding: 12px 26px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #D6D3D1;
+    transition: all 0.25s ease;
+}
+
+.btn-hero-secondary:hover {
+    border-color: var(--brand-primary);
+    color: var(--brand-primary) !important;
+    background-color: #FFF7ED;
+    transform: translateY(-2px);
+}
+
+/* --------------------------------------------------------------------------
+   3 PILAR ARSITEKTUR FITUR HERO (ZERO DUMMY DATA, PURE CAPABILITIES)
+   -------------------------------------------------------------------------- */
+.hero-pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    max-width: 1040px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.hero-pillar-card {
+    background: #ffffff;
+    border: 1px solid rgba(194, 65, 12, 0.14);
+    border-radius: 16px;
+    padding: 1.75rem 1.5rem;
+    box-shadow: 0 8px 24px rgba(67, 20, 7, 0.04);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-pillar-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: transparent;
+    transition: background 0.3s ease;
+}
+
+.hero-pillar-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--brand-border);
+    box-shadow: 0 16px 36px rgba(67, 20, 7, 0.09);
+}
+
+.hero-pillar-card:hover::before {
+    background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));
+}
+
+.pillar-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #FFF7ED;
+    border: 1px solid var(--brand-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--brand-primary);
+    font-size: 1.4rem;
+    margin-bottom: 1.25rem;
+    transition: transform 0.3s ease;
+}
+
+.hero-pillar-card:hover .pillar-icon-box {
+    transform: scale(1.08);
+    background: var(--brand-primary);
+    color: #ffffff;
+}
+
+.pillar-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+}
+
+.pillar-desc {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   INTERACTIVE TRUST TICKER STRIP
+   -------------------------------------------------------------------------- */
+.trust-ticker-strip {
+    background: #2E1005;
+    color: #FFF7ED;
+    padding: 14px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    border-top: 1px solid rgba(254, 215, 170, 0.15);
+    border-bottom: 1px solid rgba(254, 215, 170, 0.15);
+    display: flex;
+    user-select: none;
+}
+
+.ticker-track {
+    display: inline-flex;
+    align-items: center;
+    animation: infiniteTicker 35s linear infinite;
+    gap: 2.5rem;
+}
+
+.ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #FED7AA;
+}
+
+.ticker-item i {
+    color: #EA580C;
+    font-size: 0.9rem;
+}
+
+.ticker-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(254, 215, 170, 0.4);
+}
+
+@keyframes infiniteTicker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* --------------------------------------------------------------------------
+   2. HOW IT WORKS / WORKFLOW SECTION
+   -------------------------------------------------------------------------- */
+.workflow-section {
+    padding: 5.5rem 0 4.5rem;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.section-eyebrow-center {
+    text-align: center;
+    margin-bottom: 3.5rem;
+}
+
+.section-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--brand-primary);
+    margin-bottom: 0.35rem;
+    display: block;
+}
+
+.section-heading-clean {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    letter-spacing: -0.3px;
+    margin-bottom: 0.4rem;
+}
+
+.section-subtext {
+    color: var(--text-light);
+    font-size: 1rem;
+    margin: 0 auto;
+    max-width: 520px;
+    line-height: 1.6;
+}
+
+.step-card {
+    background: #FAF6F0;
+    border: 1px solid rgba(194, 65, 12, 0.14);
+    border-radius: 16px;
+    padding: 2.2rem 1.75rem;
+    position: relative;
+    height: 100%;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.step-card:hover {
+    transform: translateY(-8px);
+    background: #ffffff;
+    border-color: var(--brand-border);
+    box-shadow: 0 18px 40px rgba(67, 20, 7, 0.08);
+}
+
+.step-number-watermark {
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 2.75rem;
+    font-weight: 700;
+    color: rgba(194, 65, 12, 0.12);
+    line-height: 1;
+}
+
+.step-icon-bubble {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid var(--brand-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--brand-primary);
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(194, 65, 12, 0.08);
+    transition: transform 0.3s ease;
+}
+
+.step-card:hover .step-icon-bubble {
+    transform: scale(1.1) rotate(5deg);
+    background: #FFF7ED;
+}
+
+.step-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin-bottom: 0.6rem;
+}
+
+.step-desc {
+    font-size: 0.88rem;
+    color: var(--text-body);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. VALUE PROPOSITION MATRIX (FITUR UNGGULAN)
+   -------------------------------------------------------------------------- */
+.features-section {
+    padding: 5.5rem 0 4.5rem;
+    background: var(--bg-page);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.feature-pill-card {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid rgba(194, 65, 12, 0.12);
+    padding: 1.75rem;
+    height: 100%;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    gap: 1.25rem;
+}
+
+.feature-pill-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--brand-border);
+    box-shadow: 0 16px 35px rgba(67, 20, 7, 0.07);
+}
+
+.feature-icon-wrapper {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    background: #FFF7ED;
+    border: 1px solid var(--brand-border);
+    color: var(--brand-primary);
+    font-size: 1.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+}
+
+.feature-pill-card:hover .feature-icon-wrapper {
+    transform: scale(1.1);
+    background: var(--brand-primary);
+    color: #ffffff;
+}
+
+.feature-pill-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin-bottom: 0.4rem;
+}
+
+.feature-pill-desc {
+    font-size: 0.85rem;
+    color: var(--text-body);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   4. EVENT CARD SECTION
+   -------------------------------------------------------------------------- */
+.events-container-refined {
+    padding: 5.5rem 0;
+}
+
+.event-card {
+    border: 1px solid rgba(194, 65, 12, 0.12);
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(67, 20, 7, 0.04);
+    overflow: hidden;
+    height: 100%;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+}
+
+.event-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 18px 40px rgba(67, 20, 7, 0.1);
+    border-color: var(--brand-border);
+}
+
+.event-img-wrapper {
+    position: relative;
+    height: 220px;
+    overflow: hidden;
+    background-color: #2E1005;
+}
+
+.event-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+}
+
+.event-card:hover .event-img-wrapper img {
+    transform: scale(1.06);
+}
+
+/* Fallback Graphic */
+.event-graphic-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #431407 0%, #7C2D12 50%, #C2410C 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.event-graphic-placeholder i {
+    font-size: 2.2rem;
+    color: #FED7AA;
+    margin-bottom: 0.5rem;
+}
+
+.event-graphic-placeholder span {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #FFF7ED;
+}
+
+.date-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--brand-primary);
+    padding: 6px 12px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.card-body-clean {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.event-title-clean {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin-bottom: 0.6rem;
+    line-height: 1.3;
+}
+
+.event-meta-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--text-light);
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+}
+
+.event-action-btn {
+    border: 1px solid var(--brand-border);
+    color: var(--brand-primary);
+    background: #FFF7ED;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.event-action-btn:hover {
+    background-color: var(--brand-primary);
+    color: #ffffff;
+    border-color: var(--brand-primary);
+}
+
+/* --------------------------------------------------------------------------
+   5. FLOATING BACK TO TOP BUTTON
+   -------------------------------------------------------------------------- */
+.back-to-top-btn {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background-color: var(--brand-primary);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(194, 65, 12, 0.3);
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    border: none;
+    cursor: pointer;
+}
+
+.back-to-top-btn.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.back-to-top-btn:hover {
+    background-color: var(--brand-hover);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 25px rgba(194, 65, 12, 0.4);
+    color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   6. BANNER SLIDER
+   -------------------------------------------------------------------------- */
+.banner-slider-section {
+    padding: 2.5rem 0;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.banner-slide-item {
+    height: 340px;
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    background-color: #2E1005;
+}
+
+.banner-slide-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-caption-container {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(46, 16, 5, 0.9) 0%, rgba(46, 16, 5, 0.4) 60%, transparent 100%);
+    display: flex;
+    align-items: center;
+    padding: 2.5rem;
+}
+
+.hero-caption {
+    max-width: 520px;
+    color: #ffffff;
+}
+
+.banner-subhead {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #FED7AA;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.banner-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+}
+
+/* --------------------------------------------------------------------------
+   7. RESPONSIVE BREAKPOINTS
+   -------------------------------------------------------------------------- */
+@media (max-width: 991px) {
+    .hero-section-centered {
+        padding: 4rem 0 3.5rem;
+    }
+    .hero-heading-main {
+        font-size: 2.85rem;
+    }
+    .hero-pillars-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        max-width: 500px;
+    }
+    .step-card {
+        margin-bottom: 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-heading-main {
+        font-size: 2.25rem;
+    }
+    .hero-search-wrapper {
+        flex-direction: column;
+        padding: 12px;
+        border-radius: 12px;
+    }
+    .hero-search-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .btn-hero-primary, .btn-hero-secondary {
+        width: 100%;
+        justify-content: center;
+    }
+}
